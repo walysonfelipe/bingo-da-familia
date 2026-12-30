@@ -1,14 +1,20 @@
+![Bingo da Família: oito bichinhos rindo juntos em volta da mesa, com cartelas, pipoca e bolo](docs/capa.jpg)
+
 # Bingo da Família
 
-Bingo B-I-N-G-O de 75 bolas para jogar em casa. O computador, ligado na TV, vira o **telão** que sorteia e canta as bolas; cada pessoa joga com a cartela no **celular**, pelo mesmo Wi-Fi e sem instalar nada.
+**Chama todo mundo para a sala: hoje tem bingo!**
 
-> **Versão instável.** Funciona, mas ainda pode falhar e mudar sem aviso. Achou um problema? Abra uma *issue*.
+Sabe aquela noite em que a vó grita antes da hora, o tio jura que faltava só uma e as crianças pedem "mais uma"? É para ela que este jogo existe. As bolas saem na TV, cada um cuida da sua cartela no celular e a casa inteira ri junto.
 
-## [⬇️ Baixar o jogo (Windows, Mac e Linux)](https://github.com/walysonfelipe/bingo-da-familia/releases/latest/download/bingo-da-familia.zip)
+Tem bordão que todo brasileiro conhece, suspense quando alguém está por uma e festa para quem ganha. Dos netos aos avós, todo mundo joga. É de graça e sem dinheiro envolvido: aqui só se aposta quem lava a louça.
+
+### [⬇️ Baixar e jogar hoje (Windows, Mac e Linux)](https://github.com/walysonfelipe/bingo-da-familia/releases/latest/download/bingo-da-familia.zip)
+
+> **Ainda estamos arrumando a mesa.** Esta é uma versão instável: funciona, mas pode falhar. Se algo der errado na sua noite, conte para a gente em uma [*issue*](https://github.com/walysonfelipe/bingo-da-familia/issues).
 
 ## Jogar
 
-**1. Baixe o zip** no botão acima e extraia a pasta. O mesmo zip serve para Windows, Mac e Linux.
+**1. Baixe o zip** no link acima e extraia a pasta. O mesmo zip serve para Windows, Mac e Linux.
 
 **2. Abra o arquivo do seu sistema:**
 
@@ -42,8 +48,6 @@ Cada pessoa escreve o nome, escolhe um dos 8 personagens e toca em **Pronto**. N
 ## Como se joga
 
 Uma partida tem quatro prêmios, nesta ordem: **quadra** (4 na mesma linha), **quina** (a linha inteira), **L** (a coluna B e a linha de baixo) e **cartela cheia**. Linha vale na horizontal, na vertical e na diagonal. Você marca os números e grita **BINGO!** no botão; o jogo confere na hora.
-
-É uma brincadeira com pontos simbólicos, sem dinheiro.
 
 ## Desenvolver
 
