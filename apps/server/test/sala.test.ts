@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, mock, test } from "node:test";
 import { PERSONAGENS, chaveDaCartela } from "@bingo/regras";
-import { ErroDeJogo, MAX_JOGADORES, Sala, TELAO } from "../src/sala.ts";
+import { ErroDeJogo, Sala, TELAO } from "../src/sala.ts";
 
 let sala: Sala;
 beforeEach(() => {
@@ -161,10 +161,13 @@ test("quem caiu volta pelo nome, com o mesmo lugar", () => {
   assert.equal(sala.idDoToken(a.token), null, "o token antigo deixa de valer");
 });
 
-test("cabem 20 pessoas, e o personagem pode repetir", () => {
-  for (let i = 1; i <= MAX_JOGADORES; i++) chegar({ nome: `Pessoa ${i}`, personagemId: i <= 5 ? 1 : (i % 8) + 1 });
-  assert.equal(ver().jogadores.length, 20);
-  assert.throws(() => sala.entrar({ nome: "Mais um", personagemId: 1 }), /cheia/);
+test("não há limite de pessoas, e o personagem pode repetir", () => {
+  for (let i = 1; i <= 300; i++) sala.entrar({ nome: `Pessoa ${i}`, personagemId: i <= 5 ? 1 : (i % 8) + 1 });
+  assert.equal(ver().jogadores.length, 300);
+});
+
+test("trinta pessoas jogam até o fim", () => {
+  for (let i = 1; i <= 30; i++) chegar({ nome: `Pessoa ${i}`, personagemId: (i % 8) + 1 });
   sala.iniciar(TELAO);
   jogarAteOFim();
   assert.equal(ver().vitorias.length, 4);

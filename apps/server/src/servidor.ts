@@ -33,6 +33,9 @@ function enviarArquivo(res: ServerResponse, arquivo: string | null): void {
   leitura.once("error", () => (res.headersSent ? res.destroy() : res.writeHead(404).end("Não encontrado")));
 }
 
+/** Com a sala cheia, junta as mudanças em menos avisos, para não entupir o Wi-Fi. Até 20 aparelhos, avisa na hora. */
+const intervalo = (aparelhos: number) => Math.min(1000, Math.max(0, aparelhos - 20) * 5);
+
 export function criarServidor({ link = "", ritmo = 1 } = {}) {
   const http = createServer(async (req, res) => {
     try {
@@ -54,8 +57,21 @@ export function criarServidor({ link = "", ritmo = 1 } = {}) {
   const enviar = (ws: WebSocket, m: DoServidor) => ws.readyState === ws.OPEN && ws.send(JSON.stringify(m));
   const sala = new Sala({
     ritmo, endereco: link,
-    aoMudar: () => conexoes.forEach((id, ws) => enviar(ws, sala.estadoPara(id))),
+    aoMudar: () => {
+      const falta = ultimoAviso + intervalo(conexoes.size) - Date.now();
+      if (falta <= 0) avisarTodos();
+      else avisoMarcado ??= setTimeout(avisarTodos, falta);
+    },
   });
+  let ultimoAviso = 0;
+  let avisoMarcado: ReturnType<typeof setTimeout> | undefined;
+  function avisarTodos(): void {
+    clearTimeout(avisoMarcado);
+    avisoMarcado = undefined;
+    ultimoAviso = Date.now();
+    const lista = sala.lista();
+    conexoes.forEach((id, ws) => enviar(ws, sala.estadoPara(id, lista)));
+  }
 
   /** Só o próprio computador do jogo comanda pelo telão; outra tela que abrir o endereço apenas assiste. */
   const doComputador = new WeakSet<WebSocket>();
@@ -142,6 +158,8 @@ export function criarServidor({ link = "", ritmo = 1 } = {}) {
       if (typeof m !== "object" || m === null) return;
       try {
         tratar(ws, m as DoCliente);
+        // Quem tocou vê o resultado na hora, mesmo se o aviso geral estiver na fila.
+        if (avisoMarcado && conexoes.has(ws)) enviar(ws, sala.estadoPara(conexoes.get(ws)!));
       } catch (e) {
         if (!(e instanceof ErroDeJogo)) console.error(e);
         enviar(ws, { tipo: "erro", mensagem: e instanceof ErroDeJogo ? e.message : "Algo deu errado. Tente de novo." });
@@ -166,7 +184,10 @@ export function criarServidor({ link = "", ritmo = 1 } = {}) {
     }
   }, 10_000);
   batimento.unref();
-  http.on("close", () => clearInterval(batimento));
+  http.on("close", () => {
+    clearInterval(batimento);
+    clearTimeout(avisoMarcado);
+  });
 
   return { http, wss };
 }

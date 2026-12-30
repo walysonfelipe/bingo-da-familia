@@ -20,6 +20,9 @@ export function Chegada({ estado, aoRemover }: { estado: Estado; aoRemover: (jog
   const todos = prontos > 0 && prontos === naSala.length;
   const aviso = useNovidade(lugares.map((x) => ({ nome: x.rosto.nome, situacao: x.situacao })), true);
   const muitos = lugares.length > 8;
+  // Não cabem todos de uma vez: ficam menores, com quem acabou de chegar na frente.
+  const multidao = lugares.length > 21;
+  if (multidao) lugares.reverse();
   const aberto = useRef(false);
   useEffect(() => { aberto.current = true; }, []);
   return (
@@ -37,14 +40,14 @@ export function Chegada({ estado, aoRemover }: { estado: Estado; aoRemover: (jog
                   {aviso ? aviso.texto : `${prontos} de ${conectados.length} ${conectados.length === 1 ? "pronto" : "prontos"}`}
                 </m.span>
               </AnimatePresence>
-              <span className="luzes" aria-hidden>{naSala.map((x) => <i key={x.rosto.nome} className={`luz-${x.situacao}`} />)}</span>
+              {!multidao && <span className="luzes" aria-hidden>{naSala.map((x) => <i key={x.rosto.nome} className={`luz-${x.situacao}`} />)}</span>}
             </small>
           )}
         </h2>
         {lugares.length === 0 && (
           <div className="plateia" aria-hidden>{PERSONAGENS.map((p) => <Rosto key={p.id} de={{ personagemId: p.id }} tamanho={5} />)}</div>
         )}
-        <ul className={muitos ? "lugares muitos" : "lugares"}>
+        <ul className={`lugares ${muitos ? "muitos" : ""} ${multidao ? "multidao" : ""}`}>
           <AnimatePresence mode="popLayout" initial={false}>
             {lugares.map((x, i) => <Cadeira key={x.rosto.nome} {...x} ordem={i} nova={aberto.current} pequena={muitos} aoRemover={estado.comando ? aoRemover : undefined} />)}
           </AnimatePresence>

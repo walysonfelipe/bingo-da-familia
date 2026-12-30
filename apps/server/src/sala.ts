@@ -2,10 +2,9 @@ import { randomBytes, randomUUID } from "node:crypto";
 import {
   PERSONAGENS, TOTAL_BOLAS, cantarBola, chaveDaCartela, conferir, criarPartida, faltam, gerarCartela,
   marcasValidas, numerosDaCartela, numerosVencedores, sortearOrdem, vencerEtapa,
-  type Cartela, type Estado, type Fase, type Partida, type Pedido, type Rosto, type Velocidade, type VitoriaVisivel,
+  type Cartela, type Estado, type Fase, type JogadorVisivel, type Partida, type Pedido, type Rosto, type Velocidade, type VitoriaVisivel,
 } from "@bingo/regras";
 
-export const MAX_JOGADORES = 20;
 export const MAX_TROCAS = 3;
 /** O telão é o admin, o único que comanda. Usado nos comandos no lugar do id de um jogador. */
 export const TELAO = "telao";
@@ -82,7 +81,6 @@ export class Sala {
       mesmo.personagemId = personagemId;
       return { id: mesmo.id, token: mesmo.token };
     }
-    if (this.jogadores.length >= MAX_JOGADORES) throw new ErroDeJogo("A sala está cheia.");
     const novo: Jogador = {
       nome, personagemId, id: randomUUID(), token: novoToken(),
       cartela: this.cartelaNova(), marcadas: new Set(), bloqueado: false, trocas: 0, pronto: false, conexoes: 0, pontos: 0,
@@ -359,7 +357,22 @@ export class Sala {
 
   // ---- o que cada celular vê ----
 
-  estadoPara(id: string | null): Estado {
+  /** A lista de jogadores, igual para todos. Ao avisar a sala inteira, é montada uma vez só. */
+  lista(): JogadorVisivel[] {
+    const sorteadas = this.partida?.sorteadas ?? [];
+    const etapa = this.partida?.etapa ?? null;
+    const participantes = new Set(this.partida?.participantes.map((p) => p.id));
+    return this.jogadores.map((j) => ({
+      id: j.id, ...this.rosto(j),
+      conectado: j.conexoes > 0,
+      pronto: j.pronto,
+      jogando: participantes.has(j.id),
+      pontos: j.pontos,
+      faltam: etapa && participantes.has(j.id) ? faltam(j.cartela, marcasValidas(j.marcadas, sorteadas), etapa) : null,
+    }));
+  }
+
+  estadoPara(id: string | null, jogadores = this.lista()): Estado {
     const eu = this.jogadores.find((j) => j.id === id);
     const sorteadas = this.partida?.sorteadas ?? [];
     const etapa = this.partida?.etapa ?? null;
@@ -375,14 +388,7 @@ export class Sala {
       etapa,
       sorteadas,
       vitorias: this.vitorias,
-      jogadores: this.jogadores.map((j) => ({
-        id: j.id, ...this.rosto(j),
-        conectado: j.conexoes > 0,
-        pronto: j.pronto,
-        jogando: participa(j.id),
-        pontos: j.pontos,
-        faltam: etapa && participa(j.id) ? faltam(j.cartela, marcasValidas(j.marcadas, sorteadas), etapa) : null,
-      })),
+      jogadores,
       cartela: eu && (this.fase === "espera" || participa(eu.id)) ? eu.cartela : null,
       marcadas: [...(eu?.marcadas ?? [])],
       bloqueado: eu?.bloqueado ?? false,

@@ -142,6 +142,9 @@ button:disabled { opacity: .5; cursor: default; }
 .sala h2 small { font-weight: 400; }
 .turma { list-style: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px 2px; }
 .turma li { position: relative; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 0; border: 0; text-align: center; font-size: .74rem; line-height: 1.1; overflow-wrap: anywhere; }
+.turma .e-mais { color: var(--suave); }
+.e-mais .selo { place-items: center; width: 2.5rem; height: 2.5rem; background: var(--painel); font-size: .9rem; font-weight: 600; }
+.grande .e-mais .selo { width: 3.7rem; height: 3.7rem; font-size: 1.1rem; }
 .turma .ausente .rosto { opacity: .45; }
 .turma .vazio { color: var(--apagado); }
 .turma .vazio .rosto { filter: grayscale(1); opacity: .35; }

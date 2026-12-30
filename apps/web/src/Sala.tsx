@@ -57,13 +57,15 @@ export function useNovidade(pessoas: { nome: string; situacao: Situacao }[], con
 /** "grande" é a grade da tela de espera: quem falta vem primeiro, com a situação escrita. Quem não está na sala fica menor. */
 export function Turma({ estado, grande = false }: { estado: Estado; grande?: boolean }) {
   const { jogadores, euId } = estado;
-  const membros: Membro[] = [
-    ...jogadores.map((j) => ({ rosto: j, eu: j.id === euId, situacao: !j.conectado ? "caiu" as const : j.pronto ? "pronto" as const : "aqui" as const })),
-  ];
+  const membros: Membro[] = jogadores.map((j) => ({ rosto: j, eu: j.id === euId, situacao: !j.conectado ? "caiu" : j.pronto ? "pronto" : "aqui" }));
   if (grande) membros.sort((a, b) => VEZ[a.situacao] - VEZ[b.situacao]);
+  // Sala cheia: no celular aparecem só alguns, a começar por você, para a cartela não ficar longe.
+  const cabem = grande ? 16 : 14;
+  const sobram = membros.length > cabem ? membros.length - cabem + 1 : 0;
+  const visiveis = sobram ? [...membros].sort((a, b) => Number(b.eu) - Number(a.eu)).slice(0, cabem - 1) : membros;
   const noGrupo = (x: Membro) => (grande ? presente(x.situacao) : x.situacao !== "fora");
-  const dentro = membros.filter(noGrupo);
-  const fora = membros.filter((x) => !noGrupo(x));
+  const dentro = visiveis.filter(noGrupo);
+  const fora = visiveis.filter((x) => !noGrupo(x));
   const prontos = membros.filter((x) => x.situacao === "pronto").length;
 
   const falando = useNovidade(membros.map((x) => ({ nome: x.rosto.nome, situacao: x.situacao })));
@@ -93,6 +95,7 @@ export function Turma({ estado, grande = false }: { estado: Estado; grande?: boo
               <m.li key="fora da sala" layout="position" className="divisa" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>Fora da sala</m.li>
             )}
             {fora.map((x, i) => <Pessoa key={x.rosto.nome} {...x} grande={false} pequena lugar={dentro.length + i} chegadas={0} />)}
+            {sobram > 0 && <m.li key="e mais" layout="position" className="e-mais"><span className="selo">+{sobram}</span>pessoas</m.li>}
           </AnimatePresence>
         </ul>
       </section>

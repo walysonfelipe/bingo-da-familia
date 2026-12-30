@@ -23,7 +23,7 @@ Na primeira vez ele baixa sozinho o que falta, inclusive o Node.js, e pode levar
 - **Telão:** `http://localhost:7575/telao`, só neste computador.
 - **Celulares:** aponte a câmera para o código QR.
 
-Cada pessoa escreve o nome, escolhe um dos 8 personagens e toca em **Pronto**. Cabem até 20 pessoas, e o personagem pode repetir. Quem começa a partida é o telão. Deixe a janela aberta; para fechar, use Ctrl+C. O placar zera ao fechar.
+Cada pessoa escreve o nome, escolhe um dos 8 personagens e toca em **Pronto**. Não há limite de pessoas, e o personagem pode repetir. Quem começa a partida é o telão. Deixe a janela aberta; para fechar, use Ctrl+C. O placar zera ao fechar.
 
 ## O sistema bloqueou?
 
