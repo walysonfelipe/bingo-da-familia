@@ -1,16 +1,20 @@
 import { ArrowLeft, ArrowRight, X } from "@phosphor-icons/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+/** As ajudas do telão, lado a lado no alto da janela. */
+export interface Aba { nome: string; atual: boolean; abrir: () => void }
+
 export interface Passo { titulo: string; texto: ReactNode; cena: ReactNode }
 
 /** Um tutorial em janela no telão, um passo por vez. */
-export function Passos({ titulo, passos, troca, fim, aviso, aoFechar }: {
+export function Passos({ titulo, passos, troca, fim, abas, aviso, aoFechar }: {
   titulo: string;
   passos: Passo[];
   /** Com isto, passa sozinho a cada tantos milissegundos. */
   troca?: number;
   /** O que o botão diz no último passo, para fechar. Sem isto, ele recomeça. */
   fim?: string;
+  abas: Aba[];
   aviso?: ReactNode;
   aoFechar: () => void;
 }) {
@@ -42,7 +46,7 @@ export function Passos({ titulo, passos, troca, fim, aviso, aoFechar }: {
         }}
       >
         <header>
-          <h2>{titulo}</h2>
+          <nav aria-label="Ajuda">{abas.map((a) => <button key={a.nome} aria-current={a.atual ? "page" : undefined} onClick={a.abrir}>{a.nome}</button>)}</nav>
           {aviso}
           <button onClick={aoFechar}><X weight="bold" />Fechar</button>
         </header>

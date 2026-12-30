@@ -1,6 +1,6 @@
 import { Check, Megaphone } from "@phosphor-icons/react";
 import { ETAPAS, PERSONAGENS, PONTOS, type Cartela as TipoCartela } from "@bingo/regras";
-import { Passos, type Passo } from "./Passos.tsx";
+import { Passos, type Aba, type Passo } from "./Passos.tsx";
 import { Bola, Cartela, DesenhoEtapa, NOME_ETAPA, Rosto } from "./pecas.tsx";
 
 const EXEMPLO: TipoCartela = [
@@ -55,4 +55,4 @@ const PASSOS: Passo[] = [
 ];
 
 /** Como jogar, no telão, antes da partida. Passa sozinho e recomeça, para explicar enquanto as pessoas chegam. */
-export const Aula = ({ aoFechar }: { aoFechar: () => void }) => <Passos titulo="Como jogar" passos={PASSOS} troca={TROCA} aoFechar={aoFechar} />;
+export const Aula = ({ abas, aoFechar }: { abas: Aba[]; aoFechar: () => void }) => <Passos titulo="Como jogar" passos={PASSOS} troca={TROCA} abas={abas} aoFechar={aoFechar} />;

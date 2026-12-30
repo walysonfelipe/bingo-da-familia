@@ -29,18 +29,26 @@ html.telao { font-size: clamp(13px, min(1.18vw, 2.1vh), 44px); }
 
 .telao .principal:disabled { opacity: 1; background: var(--painel); border-color: var(--traco); color: var(--apagado); }
 
-/* Espera: logo | globo | entrada, e a faixa de quem chegou embaixo. */
-.telao .espera { grid-template: "logo cena entrada" minmax(0, 1fr) "chegada chegada chegada" auto "comandos comandos comandos" auto / minmax(0, 1fr) minmax(0, 1.15fr) 21rem; }
-.espera h1 { grid-area: logo; min-width: 0; }
-.espera .logo { max-height: 100%; object-fit: contain; }
-.espera .cena { grid-area: cena; }
+/* Noite de Réveillon atrás da espera e do placar final; escurecida para o texto continuar em primeiro lugar. */
+.telao .espera, .telao .encerrada { background: linear-gradient(rgb(16 12 30 / .3), rgb(16 12 30 / .45) 55%, rgb(16 12 30 / .7)), url("./imagens/festa/reveillon.webp") center / cover var(--fundo); }
+
+/* Espera: a logo, o código para entrar e quem chegou. Nada mais. */
+.telao .espera { grid-template: "logo entrada" minmax(0, 1fr) "chegada chegada" auto "comandos comandos" auto / minmax(0, 1.1fr) minmax(0, 1fr); }
+.espera h1 { grid-area: logo; min-width: 0; min-height: 0; display: grid; place-items: center; }
+.espera .logo { max-width: 42rem; max-height: 100%; width: 100%; object-fit: contain; }
+/* O globo já fica montado, para a partida começar sem espera. */
+.espera .cena { grid-area: logo; visibility: hidden; }
 .espera footer { grid-area: comandos; }
-.entrada { grid-area: entrada; align-self: center; display: grid; justify-items: center; gap: .6rem; padding: 1rem 1.3rem; border-radius: 1.4rem; background: var(--painel); text-align: center; }
-.entrada img { width: 12.5rem; height: 12.5rem; border-radius: .8rem; }
-.entrada p { font-size: 1.1rem; text-wrap: balance; }
-.entrada b { display: block; margin-top: .3rem; font-size: 1.3rem; color: var(--destaque); overflow-wrap: anywhere; }
-.entrada small { font-size: .95rem; color: var(--suave); text-wrap: balance; }
-.entrada small b { display: inline; margin: 0; font-size: inherit; color: var(--claro); }
+.entrada { grid-area: entrada; align-self: center; justify-self: center; display: grid; justify-items: center; gap: .5rem; text-align: center; }
+.entrada img { width: 23rem; height: 23rem; margin-bottom: .6rem; border-radius: 1.4rem; }
+.espera:has(.lugares li) .entrada img { width: 18rem; height: 18rem; }
+.telao .entrada h2 { font-family: var(--festa); font-weight: 400; font-size: 2.2rem; }
+.entrada p { font-size: 1.25rem; color: var(--suave); }
+.entrada b { color: var(--destaque); overflow-wrap: anywhere; }
+.cantinho { display: flex; gap: .6rem; margin-left: auto; }
+.cantinho svg { flex: none; }
+.telao .ajustes[hidden] { display: none; }
+.cantinho + .ajustes { order: -1; margin-left: 0; }
 .chegada { grid-area: chegada; display: grid; gap: .8rem; }
 .telao .chegada h2 { justify-content: space-between; }
 .chegada h2 small { font-size: 1.1rem; font-weight: 400; }
@@ -136,7 +144,6 @@ html.telao { font-size: clamp(13px, min(1.18vw, 2.1vh), 44px); }
 .telao .gente button { min-width: 2.6rem; min-height: 2.6rem; padding: .2rem; text-decoration: none; }
 
 /* Fim: o globo some (segue montado para a próxima) e o pódio toma o lugar dele. */
-.telao .encerrada { background: radial-gradient(circle at 26% 30%, #5a2f9e 0, #3a2560 26%, var(--fundo) 62%); }
 .encerrada .cena { position: absolute; inset: 0; visibility: hidden; }
 .encerrada > :not(.cena, .confete, .aviso) { position: relative; z-index: 1; }
 .encerrada > .confete { position: absolute; }
@@ -185,12 +192,11 @@ html.telao { font-size: clamp(13px, min(1.18vw, 2.1vh), 44px); }
   .encerrada > .lado { grid-area: 2 / 1; }
   .encerrada > footer { grid-area: 3 / 1; }
   .ajustes { margin-left: 0; }
-  .telao .espera { grid-template: "logo" auto "entrada" auto "chegada" auto "cena" 70vw "comandos" auto / minmax(0, 1fr); }
+  .telao .espera { grid-template: "logo" auto "entrada" auto "chegada" auto "comandos" auto / minmax(0, 1fr); }
   .entrada { justify-self: center; }
 }
-/* Sala vazia: os desenhos esperam apagados, sem lugar de ninguém. */
-.plateia { display: flex; justify-content: center; gap: 1.6rem; padding: 1.2rem 0; }
-.plateia .rosto { opacity: .55; }
+/* Sala vazia: só uma linha, para o olho ir ao código. */
+.telao .ninguem h2 { justify-content: center; color: var(--suave); font-weight: 500; }
 
 /* Tutoriais em janela: um passo por vez, grande para ler do sofá. */
 .aula-fundo { position: fixed; inset: 0; z-index: 12; display: grid; padding: 2.4rem 4rem; background: rgb(10 8 18 / .8); animation: surgir .2s; }
@@ -225,7 +231,7 @@ html.telao { font-size: clamp(13px, min(1.18vw, 2.1vh), 44px); }
 .aula ol [aria-current]::before { width: 2.2rem; background: var(--destaque); }
 
 /* Antes de começar e O celular não abre. */
-.telao .entrada button { min-height: 2.6rem; font-size: 1rem; }
+.telao .entrada button { margin-top: .6rem; }
 .telao .entrada button.chama { background: var(--destaque); border-color: var(--destaque); color: var(--tinta); animation: pulsar .8s ease-in-out infinite alternate; }
 .par { display: flex; align-items: center; justify-content: center; gap: 2rem; width: 100%; }
 /* Os bichinhos são cortados na barriga: a base some aos poucos. */
@@ -249,13 +255,6 @@ html.telao { font-size: clamp(13px, min(1.18vw, 2.1vh), 44px); }
 .enderecos { list-style: none; display: grid; gap: .8rem; margin: 0; padding: 0; }
 .enderecos li { padding: .7rem 1.4rem; border: 0; border-radius: 1rem; background: var(--painel); font-size: 1.5rem; font-weight: 600; color: var(--destaque); }
 .telao .aula .some { visibility: hidden; }
-
-/* Enfeites da festa: ficam de lado, sem cobrir o globo nem os nomes. */
-.enfeite { position: absolute; bottom: 0; z-index: 1; width: 7.5rem; pointer-events: none; filter: drop-shadow(0 .4rem .6rem rgb(0 0 0 / .4)); }
-.enfeite.bolo { left: 0; }
-.enfeite.pipoca { right: 0; width: 6.5rem; }
-.plateia { align-items: center; }
-.plateia img { width: 7rem; height: 7rem; margin: -1rem 0; object-fit: contain; }
-.plateia .baloes { transform-origin: 50% 100%; animation: balancar-baloes 4s ease-in-out infinite alternate; }
-@keyframes balancar-baloes { from { transform: rotate(-4deg); } to { transform: rotate(4deg) translateY(-.4rem); } }
-@media (prefers-reduced-motion: reduce) { .plateia .baloes { animation: none; } }
+.aula nav { display: flex; gap: .4rem; }
+.telao .aula nav button { border-color: transparent; background: none; color: var(--suave); font-size: 1.15rem; }
+.telao .aula nav [aria-current] { background: var(--painel); color: var(--destaque); }

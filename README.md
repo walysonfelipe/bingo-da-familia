@@ -4,6 +4,8 @@
 
 **Chama todo mundo para a sala: hoje tem bingo!**
 
+Feito para a noite de Ano-Novo, enquanto a meia-noite não chega, e bom em qualquer reunião de família.
+
 Sabe aquela noite em que a vó grita antes da hora, o tio jura que faltava só uma e as crianças pedem "mais uma"? É para ela que este jogo existe. As bolas saem na TV, cada um cuida da sua cartela no celular e a casa inteira ri junto.
 
 Tem bordão que todo brasileiro conhece, suspense quando alguém está por uma e festa para quem ganha. Dos netos aos avós, todo mundo joga. É de graça e sem dinheiro envolvido: aqui só se aposta quem lava a louça.

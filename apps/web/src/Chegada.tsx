@@ -1,11 +1,9 @@
 import { Check, WifiSlash, X } from "@phosphor-icons/react";
-import { PERSONAGENS, type Estado, type Rosto as TipoRosto } from "@bingo/regras";
+import { type Estado, type Rosto as TipoRosto } from "@bingo/regras";
 import { AnimatePresence, useAnimationControls, useReducedMotion } from "motion/react";
 import * as m from "motion/react-m";
 import { useEffect, useRef, useState, type Ref } from "react";
 import { Faiscas } from "./Abertura.tsx";
-import baloes from "./imagens/festa/baloes.webp";
-import brigadeiros from "./imagens/festa/brigadeiros.webp";
 import { Confirmar, Rosto, corDaPessoa } from "./pecas.tsx";
 import { presente, useNovidade, type Situacao } from "./Sala.tsx";
 import { Animado, MOLA, Troca } from "./Vivo.tsx";
@@ -29,9 +27,9 @@ export function Chegada({ estado, aoRemover }: { estado: Estado; aoRemover: (jog
   useEffect(() => { aberto.current = true; }, []);
   return (
     <Animado>
-      <section className={`chegada ${todos ? "todos-prontos" : ""}`}>
+      <section className={`chegada ${todos ? "todos-prontos" : ""} ${lugares.length === 0 ? "ninguem" : ""}`}>
         <h2>
-          <span><Troca texto={naSala.length === 0 ? "Quem vai chegar primeiro?" : todos ? "Todo mundo pronto!" : "Quem já chegou"} /></span>
+          <span><Troca texto={naSala.length === 0 ? "Esperando a primeira pessoa…" : todos ? "Todo mundo pronto!" : "Quem já chegou"} /></span>
           {(naSala.length > 0 || aviso) && (
             <small className="novidade" role="status">
               <AnimatePresence mode="popLayout" initial={false}>
@@ -46,9 +44,6 @@ export function Chegada({ estado, aoRemover }: { estado: Estado; aoRemover: (jog
             </small>
           )}
         </h2>
-        {lugares.length === 0 && (
-          <div className="plateia" aria-hidden><img className="brigadeiros" src={brigadeiros} alt="" />{PERSONAGENS.map((p) => <Rosto key={p.id} de={{ personagemId: p.id }} tamanho={5} />)}<img className="baloes" src={baloes} alt="" /></div>
-        )}
         <ul className={`lugares ${muitos ? "muitos" : ""} ${multidao ? "multidao" : ""}`}>
           <AnimatePresence mode="popLayout" initial={false}>
             {lugares.map((x, i) => <Cadeira key={x.rosto.nome} {...x} ordem={i} nova={aberto.current} pequena={muitos} aoRemover={estado.comando ? aoRemover : undefined} />)}

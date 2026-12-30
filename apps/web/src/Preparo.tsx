@@ -1,11 +1,10 @@
 import { Check, CheckCircle, LockSimpleOpen, Play, ShieldCheck } from "@phosphor-icons/react";
 import { PERSONAGENS, type Ajuda } from "@bingo/regras";
-import { Passos, type Passo } from "./Passos.tsx";
-import bolo from "./imagens/festa/bolo.webp";
+import { Passos, type Aba, type Passo } from "./Passos.tsx";
+import brinde from "./imagens/festa/brinde.webp";
 import camera from "./imagens/festa/camera.webp";
 import duvida from "./imagens/festa/duvida.webp";
 import liberar from "./imagens/festa/liberar.webp";
-import pipoca from "./imagens/festa/pipoca.webp";
 import wifi from "./imagens/festa/wifi.webp";
 import { Rosto } from "./pecas.tsx";
 
@@ -16,7 +15,7 @@ const SITUACAO: Record<Ajuda["liberacao"], string> = {
   falhou: "Ainda não liberou. Clique de novo e escolha Sim.",
 };
 
-interface Props { ajuda: Ajuda; aoLiberar: () => void; aoFechar: () => void }
+interface Props { ajuda: Ajuda; abas: Aba[]; aoLiberar: () => void; aoFechar: () => void }
 
 /** Os passos para um celular chegar ao jogo, iguais no preparo e no socorro. */
 function passosDaConexao({ ajuda: { windows, liberacao }, aoLiberar }: Props, denovo: boolean): Passo[] {
@@ -76,17 +75,17 @@ export function Preparo(props: Props) {
       ),
     },
     {
-      titulo: "Comece a festa!",
-      texto: <>Quando todos estiverem prontos, clique em <b>Começar partida</b>, aqui no telão. Alguém nunca jogou? Abra <b>Como jogar</b> antes.</>,
+      titulo: "Que venha o Ano-Novo!",
+      texto: <>Quando todos estiverem prontos, clique em <b>Começar partida</b>, aqui no telão. Alguém nunca jogou? Veja <b>Como jogar</b>, no alto desta janela.</>,
       cena: (
         <>
-          <div className="par"><img className="figura inteira" src={pipoca} alt="" /><img className="figura inteira" src={bolo} alt="" /></div>
+          <img className="figura inteira" src={brinde} alt="" />
           <span className="aula-botao"><Play />Começar partida</span>
         </>
       ),
     },
   ];
-  return <Passos titulo="Antes de começar" passos={passos} fim="Tudo certo!" aviso={<Chegou ajuda={props.ajuda} />} aoFechar={props.aoFechar} />;
+  return <Passos titulo="Antes de começar" passos={passos} abas={props.abas} fim="Tudo certo!" aviso={<Chegou ajuda={props.ajuda} />} aoFechar={props.aoFechar} />;
 }
 
 /** O celular fica em tela preta ou carregando: o que fazer, passo a passo. */
@@ -107,5 +106,5 @@ export function Socorro(props: Props) {
       ),
     },
   ];
-  return <Passos titulo="O celular não abre?" passos={passos} fim="Fechar" aviso={<Chegou ajuda={props.ajuda} />} aoFechar={props.aoFechar} />;
+  return <Passos titulo="O celular não abre?" passos={passos} abas={props.abas} fim="Fechar" aviso={<Chegou ajuda={props.ajuda} />} aoFechar={props.aoFechar} />;
 }
