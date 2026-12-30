@@ -77,7 +77,7 @@ export function Cartela({ cartela, marcadas, destaque = [], errados = [], alvoL,
               return (
                 <td key={c} className={classes.filter(Boolean).join(" ")}>
                   {aoTocar
-                    ? <button type="button" aria-pressed={marcado} onClick={() => aoTocar(n, !marcado)}><span>{n}</span></button>
+                    ? <button type="button" data-som={marcado ? "desmarcar" : "marcar"} aria-pressed={marcado} onClick={() => aoTocar(n, !marcado)}><span>{n}</span></button>
                     : <><span>{n}</span>{marcado && <i className="oculto">marcado</i>}</>}
                 </td>
               );

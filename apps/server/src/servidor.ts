@@ -15,7 +15,7 @@ const SITE = join(RAIZ, "apps/web/dist");
 const TIPOS: Record<string, string> = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml",
   ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp",
-  ".woff2": "font/woff2", ".mp3": "audio/mpeg",
+  ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".wav": "audio/wav",
 };
 /** Devolve o arquivo só se ele estiver dentro da pasta permitida. */
 function dentroDe(pasta: string, caminho: string): string | null {

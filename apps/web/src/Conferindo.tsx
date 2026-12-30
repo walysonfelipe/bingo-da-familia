@@ -6,6 +6,7 @@ import { Faiscas } from "./Abertura.tsx";
 import { juntar, motivo } from "./frases.ts";
 import { Carrossel, euPrimeiro } from "./momentos.tsx";
 import { A_ETAPA, Cartela, DesenhoEtapa, Rosto, corDaPessoa } from "./pecas.tsx";
+import { som } from "./sons.ts";
 import { vibrar } from "./vibrar.ts";
 import { Animado, MOLA, Troca } from "./Vivo.tsx";
 
@@ -25,14 +26,25 @@ export function Conferindo({ estado }: { estado: Estado }) {
   const bateu = pedidos.some((p) => p.veredito?.bateu);
   const [lido, setLido] = useState(0);
   useEffect(() => {
-    if (!gritei) vibrar([250, 80, 250, 80, 400]);
+    if (gritei) return;
+    vibrar([250, 80, 250, 80, 400]);
+    som("gritaram");
   }, []);
   useEffect(() => {
-    if (pronto) return vibrar(bateu ? [60, 40, 160] : [180]), undefined;
+    if (pronto) {
+      vibrar(bateu ? [60, 40, 160] : [180]);
+      // Só no aparelho de quem gritou: na sala, o telão já conta para todos.
+      if (gritei) som(primeiro.veredito?.bateu ? "bateu" : "nao-bateu");
+      return;
+    }
     const inicio = Date.now();
     const t = setInterval(() => setLido(Math.min(1, (Date.now() - inicio) / LEITURA)), 60);
     return () => clearInterval(t);
   }, [pronto]);
+  const lendo = gritei && !pronto ? Math.floor(lido * marcadosEmOrdem(primeiro).length) : 0;
+  useEffect(() => {
+    if (lendo > 0) som("lupa");
+  }, [lendo]);
   if (!primeiro || !etapa) return null;
 
   const outros = pedidos.filter((p) => p.id !== euId).map((p) => p.nome);

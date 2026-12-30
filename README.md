@@ -10,13 +10,15 @@ Sabe aquela noite em que a vó grita antes da hora, o tio jura que faltava só u
 
 Tem bordão que todo brasileiro conhece, suspense quando alguém está por uma e festa para quem ganha. Dos netos aos avós, todo mundo joga. É de graça e sem dinheiro envolvido: aqui só se aposta quem lava a louça.
 
-### [⬇️ Baixar e jogar hoje (Windows, Mac e Linux)](https://github.com/walysonfelipe/bingo-da-familia/releases/latest/download/bingo-da-familia.zip)
+<p align="center">
+  <a href="https://github.com/walysonfelipe/bingo-da-familia/releases/latest/download/bingo-da-familia.zip"><img src="docs/baixar.png" width="640" alt="Baixar e jogar o Bingo da Família. Disponível para Windows, macOS e Linux"></a>
+</p>
 
 > **Ainda estamos arrumando a mesa.** Esta é uma versão instável: funciona, mas pode falhar. Se algo der errado na sua noite, conte para a gente em uma [*issue*](https://github.com/walysonfelipe/bingo-da-familia/issues).
 
 ## Jogar
 
-**1. Baixe o zip** no link acima e extraia a pasta. O mesmo zip serve para Windows, Mac e Linux.
+**1. Baixe o zip** no botão acima e extraia a pasta. O mesmo zip serve para Windows, Mac e Linux.
 
 **2. Abra o arquivo do seu sistema:**
 
@@ -71,6 +73,10 @@ Outros ajustes:
 ## Como se joga
 
 Uma partida tem quatro prêmios, nesta ordem: **quadra** (4 na mesma linha), **quina** (a linha inteira), **L** (a coluna B e a linha de baixo) e **cartela cheia**. Linha vale na horizontal, na vertical e na diagonal. Você marca os números e grita **BINGO!** no botão; o jogo confere na hora.
+
+## Créditos
+
+Efeitos sonoros do celular: [Kenney](https://kenney.nl), pacotes Interface Sounds e Music Jingles, em domínio público (CC0).
 
 ## Desenvolver
 

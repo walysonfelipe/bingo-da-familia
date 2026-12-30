@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import { Faiscas } from "./Abertura.tsx";
 import { Rosto, corDaPessoa } from "./pecas.tsx";
 import { Animado, Troca } from "./Vivo.tsx";
+import { som } from "./sons.ts";
 import { vibrar } from "./vibrar.ts";
 
 /** Cartão de espera, depois de tocar em Pronto: as bolas giram em volta do rosto e o anel enche conforme a sala fica pronta. */
@@ -18,7 +19,10 @@ export function Aguardando({ estado, eu }: { estado: Estado; eu: JogadorVisivel 
 
   const antes = useRef(prontos);
   useEffect(() => {
-    if (prontos > antes.current) vibrar(todos ? [40, 40, 90] : 15);
+    if (prontos > antes.current) {
+      vibrar(todos ? [40, 40, 90] : 15);
+      som(todos ? "todos" : "alguem-pronto");
+    }
     antes.current = prontos;
   }, [prontos]);
   // A tela de antes é mais comprida; a espera começa do topo.

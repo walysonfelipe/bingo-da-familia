@@ -4,6 +4,7 @@ import * as m from "motion/react-m";
 import { Faiscas } from "./Abertura.tsx";
 import { juntar } from "./frases.ts";
 import { A_ETAPA, Cartela, DesenhoEtapa, Historico, Logo, NOME_ETAPA, Rosto, corDaPessoa } from "./pecas.tsx";
+import { BotaoSom } from "./Som.tsx";
 import { Animado, Contador, Status } from "./Vivo.tsx";
 
 export const porPontos = (jogadores: JogadorVisivel[]) => [...jogadores].sort((a, b) => b.pontos - a.pontos);
@@ -72,6 +73,7 @@ export function Placar({ estado, eu }: { estado: Estado; eu: JogadorVisivel }) {
     <Animado>
       <main className="lobby fim">
         <h1><Logo /></h1>
+        <BotaoSom className="no-canto" />
         <header className="chamada-final">
           <h2>{lugar === 1 && eu.pontos > 0 ? "Você está na frente!" : `Você está em ${lugar}º lugar`}</h2>
           <p>{ganhei.length > 0 ? `Nesta partida, você ganhou ${juntar(ganhei)}!` : "Na próxima vai!"}</p>

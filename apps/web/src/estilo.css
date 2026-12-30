@@ -356,6 +356,19 @@ summary:focus-visible { outline-offset: -3px; }
 .tremer { animation: tremer .45s linear 3; }
 @keyframes tremer { 20% { transform: translate(-10px, 3px) rotate(-1deg); } 40% { transform: translate(9px, -4px) rotate(1deg); } 60% { transform: translate(-8px, -2px) rotate(-1deg); } 80% { transform: translate(7px, 4px) rotate(.6deg); } }
 
+/* Som: liga e desliga em todas as telas do jogador. */
+.lobby { position: relative; }
+.botao-som { min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgb(0 0 0 / .32); color: #fff; }
+.sala > header .botao-som { padding: 0; }
+.botao-som.no-canto { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 16px; background: var(--painel); }
+/* No canto livre ao lado da bola, para não tirar espaço da cartela. */
+.agora { position: relative; }
+.agora .botao-som { position: absolute; left: 6px; bottom: 6px; min-width: 0; min-height: 0; width: 2.2rem; height: 2.2rem; background: rgb(0 0 0 / .6); }
+.agora .botao-som::before { content: ""; position: absolute; inset: -5px; }
+.pergunta-som { display: grid; justify-items: center; gap: 12px; padding-top: 4px; text-align: center; }
+.alto-falante { display: grid; place-items: center; width: 5.5rem; height: 5.5rem; border-radius: 50%; background: color-mix(in srgb, var(--destaque) 16%, transparent); color: var(--destaque); font-size: 2.6rem; }
+.pergunta-som small { color: var(--suave); }
+
 /* Partida no celular: tudo cabe na tela sem rolar. A cartela fica com a altura que sobra do topo e do BINGO. */
 .jogo { --bola: 6.1rem; --resto: 21.2rem; --alto: clamp(2.3rem, (100dvh - var(--resto) - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 5.85, 5.4rem); gap: 12px; }
 .agora { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px 14px; padding: 12px; border-radius: 26px; background: radial-gradient(circle at 18% 60%, color-mix(in srgb, var(--cor) 72%, white) 0, var(--cor) 45%, color-mix(in srgb, var(--cor) 55%, var(--fundo)) 100%); }

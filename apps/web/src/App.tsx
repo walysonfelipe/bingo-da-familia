@@ -1,14 +1,16 @@
 import { ArrowRight, CaretDown, CaretUp, SignOut, UsersThree } from "@phosphor-icons/react";
 import { ETAPAS, PERSONAGENS, TOTAL_BOLAS, chances, letraDaBola, marcasValidas, nomeDaBola, type DoCliente, type Estado, type JogadorVisivel } from "@bingo/regras";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Abertura, useAbertura } from "./Abertura.tsx";
 import { Aguardando } from "./Aguardando.tsx";
 import { Folha } from "./Folha.tsx";
 import { Placar } from "./Placar.tsx";
 import { CartelaDaSala, Turma } from "./Sala.tsx";
+import { BotaoSom, PerguntaSom, useSonsDoJogo } from "./Som.tsx";
 import { BotaoBingo, BotaoPronto, Status } from "./Vivo.tsx";
 import { useConexao } from "./conexao.ts";
 import { lugar, oQueFalta } from "./frases.ts";
+import { prepararSons } from "./sons.ts";
 import { Conferindo } from "./Conferindo.tsx";
 import { Vitoria } from "./momentos.tsx";
 import { A_ETAPA, Bola, Cartela, DesenhoEtapa, Historico, Logo, NOME_ETAPA, Rosto, corDaPessoa } from "./pecas.tsx";
@@ -19,6 +21,8 @@ export function App() {
   const { estado, ligado, erro, enviar } = useConexao();
   const { motivo, fechar } = useAbertura(estado);
   const eu = estado?.jogadores.find((j) => j.id === estado.euId);
+  useEffect(prepararSons, []);
+  useSonsDoJogo(estado, eu, erro);
   return (
     <>
       {estado && !ligado && <p className="aviso" role="status">Conexão perdida. Voltando…</p>}
@@ -30,6 +34,8 @@ export function App() {
           <Partida estado={estado} enviar={enviar} eu={eu} />
         )}
         {estado && eu && estado.fase === "fim" && <Placar estado={estado} eu={eu} />}
+        {/* Assim que a cartela aparece, nunca no meio de uma partida. */}
+        <PerguntaSom aberta={motivo === null && !!eu && !!estado?.cartela && estado.fase === "espera"} />
       </div>
       <Abertura motivo={motivo} pessoas={estado && BICHOS} emJogo={!!eu && estado?.fase !== "espera"} aoFechar={fechar} />
     </>
@@ -68,7 +74,7 @@ function Escolha({ estado, enviar }: Tela) {
           // Pode repetir; o número só ajuda quem prefere um diferente.
           const quantos = conectados.filter((j) => j.personagemId === p.id).length;
           return (
-            <button key={p.id} type="button" className={corDaPessoa({ personagemId: p.id })} aria-pressed={p.id === personagemId} onClick={() => setPersonagemId(p.id)}>
+            <button key={p.id} type="button" className={corDaPessoa({ personagemId: p.id })} data-som="escolher" aria-pressed={p.id === personagemId} onClick={() => setPersonagemId(p.id)}>
               <span className="selo"><Rosto de={{ personagemId: p.id }} tamanho={3.7} />{quantos > 0 && <b aria-hidden>{quantos}</b>}</span>
               {p.nome}
               {quantos > 0 && <i className="oculto">, {quantos} na sala</i>}
@@ -91,14 +97,15 @@ function Espera({ estado, enviar, eu }: Tela & { eu: JogadorVisivel }) {
   const { pronto } = eu;
   return (
     <main className="lobby sala">
-      {pronto ? <h1><Logo /></h1> : (
+      {pronto ? <><h1><Logo /></h1><BotaoSom className="no-canto" /></> : (
         <header className={corDaPessoa(eu)}>
           <Rosto de={eu} tamanho={3.6} />
           <div>
             <h1>{eu.nome}</h1>
             <p>{eu.pontos} pontos</p>
           </div>
-          <button className="discreto" aria-label="Sair da sala" onClick={() => enviar({ tipo: "sair" })}><SignOut weight="bold" /></button>
+          <BotaoSom />
+          <button className="discreto" data-som="voltar" aria-label="Sair da sala" onClick={() => enviar({ tipo: "sair" })}><SignOut weight="bold" /></button>
         </header>
       )}
 
@@ -168,12 +175,13 @@ function Partida({ estado, enviar, eu }: Tela & { eu: JogadorVisivel }) {
           {atual ? (
             <div className="ultimas">
               {sorteadas.slice(-4, -1).reverse().map((n) => <Bola key={n} numero={n} />)}
-              <button className="ver-bolas" aria-label={`Ver as bolas que já saíram: ${sorteadas.length} de ${TOTAL_BOLAS}`} onClick={() => setBolas(true)}>
+              <button className="ver-bolas" data-som="abrir" aria-label={`Ver as bolas que já saíram: ${sorteadas.length} de ${TOTAL_BOLAS}`} onClick={() => setBolas(true)}>
                 {sorteadas.length}<small>/{TOTAL_BOLAS}</small><CaretUp weight="bold" />
               </button>
             </div>
           ) : <p>A primeira bola já vai sair…</p>}
         </div>
+        <BotaoSom />
       </header>
       <p className="oculto" aria-live="assertive">{atual ? nomeDaBola(atual) : ""}</p>
       {cartela ? (

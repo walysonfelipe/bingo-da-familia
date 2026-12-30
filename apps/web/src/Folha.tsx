@@ -28,7 +28,7 @@ export function Folha({ aberta, titulo, aoFechar, children }: { aberta: boolean;
           >
             <header onPointerDown={(e) => puxar.start(e)}>
               <h2 id="titulo-folha">{titulo}</h2>
-              <button className="discreto" aria-label="Fechar" autoFocus onPointerDown={(e) => e.stopPropagation()} onClick={aoFechar}><X weight="bold" /></button>
+              <button className="discreto" data-som="fechar" aria-label="Fechar" autoFocus onPointerDown={(e) => e.stopPropagation()} onClick={aoFechar}><X weight="bold" /></button>
             </header>
             <div className="folha-corpo">{children}</div>
           </m.section>

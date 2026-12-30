@@ -3,6 +3,7 @@ import { type Estado, type Pedido, type Rosto as TipoRosto, type VitoriaVisivel 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { juntar, motivo } from "./frases.ts";
 import { A_ETAPA, Cartela, Confete, DesenhoEtapa, NOME_ETAPA, Rosto, corDaPessoa } from "./pecas.tsx";
+import { som } from "./sons.ts";
 
 /** Quem está com o aparelho vem primeiro. */
 export const euPrimeiro = <T extends { id: string }>(lista: T[], euId: string | null) =>
@@ -87,6 +88,7 @@ export function Vitoria({ vitoria: v, estado }: { vitoria: VitoriaVisivel; estad
   const outros = v.ganhadores.filter((g) => g !== eu).map((g) => g.nome);
   useEffect(() => {
     if (eu) vibrar([100, 60, 100, 60, 100, 60, 600]);
+    som(eu ? "venci" : "venceram");
   }, []);
   return (
     <div className={`momento vitoria ${v.ganhadores.length > 1 ? "varios" : ""} ${eu ? `minha ${corDaPessoa(eu)}` : ""}`} role="alert">

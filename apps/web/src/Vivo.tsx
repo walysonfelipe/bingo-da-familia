@@ -51,7 +51,7 @@ export function Status({ texto, tom }: { texto: string; tom?: "bom" | "ruim" | "
 export function BotaoPronto({ pronto, aoTocar }: { pronto: boolean; aoTocar: () => void }) {
   return (
     <Animado>
-      <button className={pronto ? "" : "botao-pronto principal"} onClick={aoTocar}>
+      <button className={pronto ? "" : "botao-pronto principal"} data-som={pronto ? "voltar" : "pronto"} onClick={aoTocar}>
         <m.span
           key={String(pronto)} className="icone-vivo"
           initial={{ scale: 0, rotate: pronto ? -200 : 60 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 380, damping: 13 }}
@@ -75,7 +75,7 @@ export function BotaoBingo({ fechou, perto, parado, aoTocar }: { fechou: boolean
     <Animado>
       <div className="com-festa">
         {festa > 0 && fechou && !calmo && <span key={festa} className="toque"><Faiscas quantas={24} alcance={10} /></span>}
-        <button className={`bingo ${fechou ? "fechou" : ""}`} disabled={parado} onClick={aoTocar}>
+        <button className={`bingo ${fechou ? "fechou" : ""}`} data-som="grito" disabled={parado} onClick={aoTocar}>
           <i className="enchendo" style={{ scale: `${fechou ? 1 : perto} 1` }} />
           <Megaphone /><span>BINGO!</span>
         </button>

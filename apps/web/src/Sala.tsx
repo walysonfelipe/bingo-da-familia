@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Faiscas } from "./Abertura.tsx";
 import { Cartela, Rosto } from "./pecas.tsx";
 import { Animado, MOLA } from "./Vivo.tsx";
+import { som } from "./sons.ts";
 import { vibrar } from "./vibrar.ts";
 
 // ---- quem está na sala ----
@@ -42,6 +43,8 @@ export function useNovidade(pessoas: { nome: string; situacao: Situacao }[], con
       if (!texto) continue;
       const chegou = presente(agora.get(nome));
       if (chegou) vibrar(20);
+      // Ficar pronto tem som próprio, na tela de quem espera.
+      if (chegou !== presente(velho.get(nome))) som(chegou ? "chegou" : "saiu");
       setAviso((a) => ({ id: (a?.id ?? 0) + 1, texto, chegou }));
     }
   }, [retrato]);
@@ -221,16 +224,21 @@ export function CartelaDaSala({ cartela, trocas, aoTrocar }: { cartela: TipoCart
   useEffect(() => {
     if (vez === 0) return;
     sugados.current = sugar(caixa.current);
+    som("sugar");
     const relogios = [setTimeout(() => setEtapa("gerando"), SUGAR)];
     const embaralhar = setInterval(() => setColunas(sortearColunas()), 80);
     ESPIRAL.forEach((casa, i) => relogios.push(setTimeout(() => {
       setSaidas(i + 1);
       disparar(caixa.current, casa);
-      if (i % 3 === 0) vibrar(6);
+      if (i % 3 === 0) {
+        vibrar(6);
+        som("bola", { tom: 0.8 + i * 0.035 });
+      }
     }, SUGAR + CARREGAR + i * ENTRE_BOLAS)));
     relogios.push(setTimeout(() => {
       setEtapa("pronta");
       vibrar(40);
+      som("cartela");
     }, SUGAR + CARREGAR + ESPIRAL.length * ENTRE_BOLAS + VOO * 0.6));
     return () => {
       clearInterval(embaralhar);
@@ -263,7 +271,7 @@ export function CartelaDaSala({ cartela, trocas, aoTrocar }: { cartela: TipoCart
             </small>
           </span>
           {(trocas > 0 || ocupada) && (
-            <button className={`trocar ${ocupada ? "gerando" : ""}`} disabled={ocupada} onClick={aoTrocar}>
+            <button className={`trocar ${ocupada ? "gerando" : ""}`} data-som={calmo ? "cartela" : ""} disabled={ocupada} onClick={aoTrocar}>
               <m.span className="varinha" animate={ocupada ? { rotate: [0, -18, 18, 0], scale: [1, 1.25, 1] } : { rotate: 0, scale: 1 }} transition={ocupada ? { duration: 0.5, repeat: Infinity } : MOLA}><MagicWand /></m.span>
               {ocupada ? "Gerando…" : "Gerar outra"}
             </button>
