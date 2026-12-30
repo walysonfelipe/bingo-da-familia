@@ -24,22 +24,31 @@ function rodar(comando, erro) {
 console.log("\n  BINGO DA FAMÍLIA (versão instável)\n");
 console.log(`  [1/4] Node.js ${process.version}: certo`);
 
-// Instala de novo só quando as dependências ou o Node.js mudam.
-const agora = createHash("sha256").update(readFileSync(join(RAIZ, "package-lock.json"))).update(`${process.version} ${process.platform} ${process.arch}`).digest("hex");
-const antes = existsSync(MARCA) && existsSync(join(RAIZ, "node_modules")) ? readFileSync(MARCA, "utf8") : "";
-if (agora === antes) {
-  console.log("  [2/4] Peças do jogo: já instaladas");
+// O zip de Releases já traz tudo montado neste arquivo; quem baixa o código monta aqui.
+const PRONTO = join(RAIZ, "apps/server/src/index.mjs");
+const jaVemPronto = existsSync(PRONTO);
+
+if (jaVemPronto) {
+  console.log("  [2/4] Peças do jogo: já vêm no zip");
+  console.log("  [3/4] Telas: já vêm no zip");
 } else {
-  console.log("  [2/4] Baixando as peças do jogo (só na primeira vez; precisa de internet)...");
-  rodar("npm ci --include=dev --no-audit --no-fund", "não consegui baixar as peças. Confira a internet e tente de novo.");
-  writeFileSync(MARCA, agora);
+  // Instala de novo só quando as dependências ou o Node.js mudam.
+  const agora = createHash("sha256").update(readFileSync(join(RAIZ, "package-lock.json"))).update(`${process.version} ${process.platform} ${process.arch}`).digest("hex");
+  const antes = existsSync(MARCA) && existsSync(join(RAIZ, "node_modules")) ? readFileSync(MARCA, "utf8") : "";
+  if (agora === antes) {
+    console.log("  [2/4] Peças do jogo: já instaladas");
+  } else {
+    console.log("  [2/4] Baixando as peças do jogo (só na primeira vez; precisa de internet)...");
+    rodar("npm ci --include=dev --no-audit --no-fund", "não consegui baixar as peças. Confira a internet e tente de novo.");
+    writeFileSync(MARCA, agora);
+  }
+
+  console.log("  [3/4] Montando as telas...");
+  rodar("npm run build", "não consegui montar as telas.");
 }
 
-console.log("  [3/4] Montando as telas...");
-rodar("npm run build", "não consegui montar as telas.");
-
 console.log("  [4/4] Abrindo o jogo...");
-const jogo = spawn(process.execPath, [join(RAIZ, "apps/server/src/index.ts")], { cwd: RAIZ, env, stdio: "inherit" });
+const jogo = spawn(process.execPath, [jaVemPronto ? PRONTO : join(RAIZ, "apps/server/src/index.ts")], { cwd: RAIZ, env, stdio: "inherit" });
 // O Ctrl+C chega aos dois; este espera o jogo fechar.
 process.on("SIGINT", () => {});
 process.on("SIGTERM", () => jogo.kill());

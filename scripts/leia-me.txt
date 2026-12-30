@@ -1,0 +1,14 @@
+BINGO DA FAMILIA (versao instavel)
+
+1. Extraia o zip inteiro antes de abrir.
+2. Abra o arquivo do seu sistema:
+   Windows: dois cliques em "Jogar no Windows"
+   Mac:     dois cliques em "Jogar no Mac"
+   Linux:   ./jogar-no-linux.sh no terminal
+3. O telao abre no navegador. Nos celulares, no mesmo Wi-Fi, aponte a camera para o codigo QR.
+
+O Windows bloqueou? Clique em "Mais informacoes" e em "Executar assim mesmo".
+O Windows perguntou do firewall? Clique em "Permitir", senao os celulares nao entram.
+O Mac bloqueou? Ajustes do Sistema > Privacidade e Seguranca > "Abrir Mesmo Assim".
+
+Ajuda: https://github.com/walysonfelipe/bingo-da-familia

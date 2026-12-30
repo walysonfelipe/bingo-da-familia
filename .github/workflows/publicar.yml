@@ -1,0 +1,82 @@
+name: Publicar zip
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  montar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - run: ./scripts/empacotar.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zip
+          path: bingo-da-familia.zip
+          if-no-files-found: error
+  abrir:
+    needs: montar
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    env:
+      NODE_PORTATIL: "1"
+      ABRIR: "0"
+      SEM_PAUSA: "1"
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: zip
+      - name: Extrair e abrir como uma pessoa abriria
+        shell: bash
+        run: |
+          case "$RUNNER_OS" in
+            Windows) powershell -Command "Expand-Archive bingo-da-familia.zip ." ;;
+            macOS) ditto -xk bingo-da-familia.zip . ;;
+            *) unzip -q bingo-da-familia.zip ;;
+          esac
+          cd "Bingo da Familia"
+          case "$RUNNER_OS" in
+            Windows) cmd //c "Jogar no Windows.bat" > saida.txt 2>&1 & ;;
+            macOS) "./Jogar no Mac.command" > saida.txt 2>&1 & ;;
+            *) ./jogar-no-linux.sh > saida.txt 2>&1 & ;;
+          esac
+          for i in $(seq 90); do
+            sleep 2
+            if curl -fs http://localhost:7575/telao > /dev/null; then
+              curl -fsS -o /dev/null http://localhost:7575/personagens/onca.webp
+              curl -fsS -o /dev/null http://localhost:7575/qr.svg
+              cat saida.txt; exit 0
+            fi
+          done
+          cat saida.txt; exit 1
+  publicar:
+    needs: abrir
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: zip
+      - run: |
+          printf '%s\n' \
+            '**Versão instável.** Um zip só para Windows, Mac e Linux.' '' \
+            '1. Baixe **bingo-da-familia.zip**, logo abaixo, e extraia a pasta.' \
+            '2. Abra `Jogar no Windows`, `Jogar no Mac` ou `jogar-no-linux.sh`.' \
+            '3. O telão abre no navegador; os celulares entram pelo código QR, no mesmo Wi-Fi.' '' \
+            'Se o Windows ou o Mac bloquear a abertura, veja [o que fazer](https://github.com/walysonfelipe/bingo-da-familia#o-sistema-bloqueou).' > notas.md
+          gh release create "$TAG" bingo-da-familia.zip -R "$GITHUB_REPOSITORY" --title "Bingo da Família $TAG (instável)" --notes-file notas.md --latest

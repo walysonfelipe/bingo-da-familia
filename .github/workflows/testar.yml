@@ -16,22 +16,18 @@ jobs:
       SEM_PAUSA: "1"
     steps:
       - uses: actions/checkout@v4
-      - name: Abrir como uma pessoa abriria (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
+      - name: Abrir como uma pessoa abriria
+        shell: bash
         run: |
-          Start-Process cmd -ArgumentList '/c', '"Jogar no Windows.bat" > saida.txt 2>&1'
-          foreach ($i in 1..120) {
-            Start-Sleep 3
-            try { $r = Invoke-WebRequest http://localhost:7575/telao; if ($r.StatusCode -eq 200) { Get-Content saida.txt; exit 0 } } catch {}
-          }
-          Get-Content saida.txt; exit 1
-      - name: Abrir como uma pessoa abriria (Mac e Linux)
-        if: runner.os != 'Windows'
-        run: |
-          if [ "$RUNNER_OS" = macOS ]; then abrir="./Jogar no Mac.command"; else abrir=./jogar-no-linux.sh; fi
-          "$abrir" > saida.txt 2>&1 &
-          for i in $(seq 120); do sleep 3; curl -fs http://localhost:7575/telao > /dev/null && { cat saida.txt; exit 0; }; done
+          case "$RUNNER_OS" in
+            Windows) cmd //c "Jogar no Windows.bat" > saida.txt 2>&1 & ;;
+            macOS) "./Jogar no Mac.command" > saida.txt 2>&1 & ;;
+            *) ./jogar-no-linux.sh > saida.txt 2>&1 & ;;
+          esac
+          for i in $(seq 120); do
+            sleep 3
+            curl -fs http://localhost:7575/telao > /dev/null && { cat saida.txt; exit 0; }
+          done
           cat saida.txt; exit 1
   testes:
     runs-on: ubuntu-latest

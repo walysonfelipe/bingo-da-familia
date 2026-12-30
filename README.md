@@ -4,9 +4,11 @@ Bingo B-I-N-G-O de 75 bolas para jogar em casa. O computador, ligado na TV, vira
 
 > **Versão instável.** Funciona, mas ainda pode falhar e mudar sem aviso. Achou um problema? Abra uma *issue*.
 
+## [⬇️ Baixar o jogo (Windows, Mac e Linux)](https://github.com/walysonfelipe/bingo-da-familia/releases/latest/download/bingo-da-familia.zip)
+
 ## Jogar
 
-**1. Baixe.** No GitHub, toque em **Code → Download ZIP** e extraia a pasta (ou use `git clone`).
+**1. Baixe o zip** no botão acima e extraia a pasta. O mesmo zip serve para Windows, Mac e Linux.
 
 **2. Abra o arquivo do seu sistema:**
 
@@ -16,7 +18,7 @@ Bingo B-I-N-G-O de 75 bolas para jogar em casa. O computador, ligado na TV, vira
 | Mac | dois cliques em `Jogar no Mac.command` |
 | Linux | `./jogar-no-linux.sh` no terminal |
 
-Na primeira vez ele baixa sozinho o que falta, inclusive o Node.js, e pode levar alguns minutos. Tudo fica dentro da pasta do jogo. Depois disso, abre sem internet.
+Não precisa instalar nada. Se o computador não tiver o Node.js, ele é baixado sozinho na primeira vez e fica dentro da pasta do jogo. Depois disso, abre sem internet.
 
 **3. Jogue.** O telão abre no navegador. A janela mostra os endereços e um código QR:
 
@@ -58,3 +60,7 @@ npm run tipos
 - `apps/server`: a sala e a rede.
 - `apps/web`: telão e celular. Os personagens ficam em `public/personagens`. As falas estão em [docs/falas.md](docs/falas.md).
 - `scripts`: o que os arquivos "Jogar" executam.
+
+Os arquivos "Jogar" também funcionam com o código baixado por `git clone`: na primeira vez, instalam e montam tudo.
+
+Para publicar um zip novo, envie uma tag: `git tag v0.1.1 && git push origin v0.1.1`. O GitHub monta o zip, abre no Windows, Mac e Linux e só publica se funcionar nos três.
