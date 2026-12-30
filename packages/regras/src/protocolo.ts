@@ -79,8 +79,6 @@ export interface Estado {
   sorteadas: number[];
   vitorias: VitoriaVisivel[];
   jogadores: JogadorVisivel[];
-  /** Personagens que não dá para escolher agora. Com os 8 em uso, todos voltam a valer. */
-  ocupados: number[];
   cartela: Cartela | null;
   /** Números que este jogador marcou. */
   marcadas: number[];

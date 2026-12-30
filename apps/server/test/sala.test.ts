@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, mock, test } from "node:test";
 import { PERSONAGENS, chaveDaCartela } from "@bingo/regras";
-import { ErroDeJogo, Sala, TELAO } from "../src/sala.ts";
+import { ErroDeJogo, MAX_JOGADORES, Sala, TELAO } from "../src/sala.ts";
 
 let sala: Sala;
 beforeEach(() => {
@@ -149,7 +149,6 @@ test("com as 75 bolas fora, a partida espera alguém gritar", () => {
 
 test("ninguém vem cadastrado: a sala começa vazia", () => {
   assert.deepEqual(ver().jogadores, []);
-  assert.deepEqual(ver().ocupados, []);
 });
 
 test("quem caiu volta pelo nome, com o mesmo lugar", () => {
@@ -162,15 +161,13 @@ test("quem caiu volta pelo nome, com o mesmo lugar", () => {
   assert.equal(sala.idDoToken(a.token), null, "o token antigo deixa de valer");
 });
 
-test("personagem não se repete até os 8 estarem em uso, e quem caiu solta o seu", () => {
-  const a = chegar({ personagemId: 1 });
-  assert.deepEqual(ver().ocupados, [1]);
-  assert.throws(() => sala.entrar({ nome: "Bia", personagemId: 1 }), ErroDeJogo);
-  sala.desconectar(a.id);
-  chegar({ nome: "Bia", personagemId: 1 });
-  for (let id = 2; id <= PERSONAGENS.length; id++) chegar({ personagemId: id });
-  assert.deepEqual(ver().ocupados, []);
-  chegar({ nome: "Caio", personagemId: 1 });
+test("cabem 20 pessoas, e o personagem pode repetir", () => {
+  for (let i = 1; i <= MAX_JOGADORES; i++) chegar({ nome: `Pessoa ${i}`, personagemId: i <= 5 ? 1 : (i % 8) + 1 });
+  assert.equal(ver().jogadores.length, 20);
+  assert.throws(() => sala.entrar({ nome: "Mais um", personagemId: 1 }), /cheia/);
+  sala.iniciar(TELAO);
+  jogarAteOFim();
+  assert.equal(ver().vitorias.length, 4);
 });
 
 test("nome e personagem são conferidos", () => {

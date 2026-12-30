@@ -76,7 +76,6 @@ export class Sala {
     if (!PERSONAGENS.some((p) => p.id === personagemId)) throw new ErroDeJogo("Escolha um personagem.");
     const mesmo = this.jogadores.find((j) => j.nome.localeCompare(nome, "pt-BR", { sensitivity: "base" }) === 0);
     if (mesmo && mesmo.conexoes > 0) throw new ErroDeJogo("Já existe alguém com esse nome.");
-    if (this.ocupados().includes(personagemId)) throw new ErroDeJogo("Alguém acabou de pegar esse personagem. Escolha outro.");
     if (mesmo) {
       // Voltou por outro navegador: assume o lugar, com cartela e pontos.
       mesmo.token = novoToken();
@@ -90,12 +89,6 @@ export class Sala {
     };
     this.jogadores.push(novo);
     return { id: novo.id, token: novo.token };
-  }
-
-  /** Cada personagem é de uma pessoa só, até os 8 estarem em uso; daí em diante podem repetir. Quem caiu não segura o seu. */
-  private ocupados(): number[] {
-    const emUso = new Set(this.conectados().map((j) => j.personagemId));
-    return emUso.size < PERSONAGENS.length ? [...emUso] : [];
   }
 
   idDoToken(token: string): string | null {
@@ -390,7 +383,6 @@ export class Sala {
         pontos: j.pontos,
         faltam: etapa && participa(j.id) ? faltam(j.cartela, marcasValidas(j.marcadas, sorteadas), etapa) : null,
       })),
-      ocupados: this.ocupados(),
       cartela: eu && (this.fase === "espera" || participa(eu.id)) ? eu.cartela : null,
       marcadas: [...(eu?.marcadas ?? [])],
       bloqueado: eu?.bloqueado ?? false,

@@ -102,7 +102,7 @@ button:disabled { opacity: .5; cursor: default; }
 @keyframes escolher { 30% { transform: translateY(-9px) scale(1.12) rotate(-6deg); } 60% { transform: scale(.94, .9) rotate(3deg); } }
 .rostos .selo { transition: box-shadow .2s; }
 .rostos .rosto { transition: opacity .3s; }
-.rostos .selo > svg { animation: sair .35s cubic-bezier(.3, 1.9, .5, 1); }
+.rostos .selo > b { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; min-width: 1.35rem; height: 1.35rem; border-radius: 99px; background: var(--claro); color: var(--fundo); font-size: .8rem; animation: sair .35s cubic-bezier(.3, 1.9, .5, 1); }
 .destaque { transition: background-color .3s; }
 .destaque h2, .destaque p { animation: montar .3s backwards; }
 .destaque p { animation-delay: .08s; }
@@ -110,8 +110,6 @@ button:disabled { opacity: .5; cursor: default; }
 .rotulo { display: inline-flex; align-items: center; gap: .5em; animation: montar .25s; }
 .principal:enabled .rotulo svg { animation: empurrar 1s ease-in-out infinite alternate; }
 @keyframes empurrar { to { transform: translateX(5px); } }
-.rostos :disabled { opacity: 1; color: var(--suave); }
-.rostos :disabled .rosto { opacity: .4; }
 .acao { position: sticky; bottom: 0; z-index: 2; display: grid; gap: 8px; margin: auto -16px 0; padding: 10px 16px calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--fundo) 14px); }
 .acao .nota { position: relative; text-wrap: balance; line-height: 1.25; text-align: center; transition: color .25s; }
 .troca { display: inline-block; }

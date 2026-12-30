@@ -1,4 +1,4 @@
-import { ArrowRight, CaretDown, CaretUp, CheckCircle, SignOut, UsersThree } from "@phosphor-icons/react";
+import { ArrowRight, CaretDown, CaretUp, SignOut, UsersThree } from "@phosphor-icons/react";
 import { ETAPAS, PERSONAGENS, TOTAL_BOLAS, chances, letraDaBola, marcasValidas, nomeDaBola, type DoCliente, type Estado, type JogadorVisivel } from "@bingo/regras";
 import { useState } from "react";
 import { Abertura, useAbertura } from "./Abertura.tsx";
@@ -40,11 +40,10 @@ export function App() {
 const BICHOS = PERSONAGENS.map((p) => ({ nome: p.nome, personagemId: p.id }));
 
 function Escolha({ estado, enviar }: Tela) {
-  const [escolha, setEscolha] = useState<number | null>(null);
+  const [personagemId, setPersonagemId] = useState<number | null>(null);
   const [nome, setNome] = useState("");
-  // Se alguém pegar o personagem antes, a escolha se desfaz.
-  const personagemId = escolha !== null && !estado.ocupados.includes(escolha) ? escolha : null;
-  const naSala = estado.jogadores.filter((j) => j.conectado).length;
+  const conectados = estado.jogadores.filter((j) => j.conectado);
+  const naSala = conectados.length;
   const temNome = nome.trim().length >= 2;
 
   return (
@@ -66,12 +65,13 @@ function Escolha({ estado, enviar }: Tela) {
       </section>
       <div className="rostos" role="group" aria-label="Escolha seu personagem">
         {PERSONAGENS.map((p) => {
-          const ocupado = estado.ocupados.includes(p.id);
+          // Pode repetir; o número só ajuda quem prefere um diferente.
+          const quantos = conectados.filter((j) => j.personagemId === p.id).length;
           return (
-            <button key={p.id} type="button" className={corDaPessoa({ personagemId: p.id })} aria-pressed={p.id === personagemId} disabled={ocupado} onClick={() => setEscolha(p.id)}>
-              <span className="selo"><Rosto de={{ personagemId: p.id }} tamanho={3.7} />{ocupado && <CheckCircle />}</span>
+            <button key={p.id} type="button" className={corDaPessoa({ personagemId: p.id })} aria-pressed={p.id === personagemId} onClick={() => setPersonagemId(p.id)}>
+              <span className="selo"><Rosto de={{ personagemId: p.id }} tamanho={3.7} />{quantos > 0 && <b aria-hidden>{quantos}</b>}</span>
               {p.nome}
-              {ocupado && <i className="oculto"> já foi escolhido</i>}
+              {quantos > 0 && <i className="oculto">, {quantos} na sala</i>}
             </button>
           );
         })}
