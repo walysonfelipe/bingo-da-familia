@@ -13,6 +13,7 @@ import { useConexao } from "./conexao.ts";
 import { bordaoDaBola, juntar } from "./frases.ts";
 import { FONTE_BOLA, Globo } from "./globo.ts";
 import { Analise, Vitoria } from "./momentos.tsx";
+import { Bloqueio } from "./Bloqueio.tsx";
 import { Preparo, Socorro } from "./Preparo.tsx";
 import { Podio, Premios, lugarDe, noPodio, porPontos } from "./Placar.tsx";
 import { Bola, Confete, Confirmar, DesenhoEtapa, Logo, NOME_ETAPA, Rosto } from "./pecas.tsx";
@@ -27,10 +28,10 @@ export default function Telao() {
   const [som, setSom] = useState(true);
   const [musica, setMusica] = useState(true);
   // undefined até a sala responder: com ela vazia, o preparo abre sozinho.
-  const [janela, setJanela] = useState<"preparo" | "aula" | "socorro" | null>();
+  const [janela, setJanela] = useState<"preparo" | "aula" | "socorro" | "bloqueio" | null>();
   if (estado && janela === undefined) setJanela(estado.ajuda && estado.jogadores.length === 0 ? "preparo" : null);
   const fecharJanela = () => setJanela(null);
-  const abas = ([["preparo", "Antes de começar"], ["aula", "Como jogar"], ["socorro", "O celular não abre?"]] as const)
+  const abas = ([["preparo", "Antes de começar"], ["aula", "Como jogar"], ["socorro", "O celular não abre?"], ["bloqueio", "O sistema bloqueou?"]] as const)
     .filter(([qual]) => qual === "aula" || estado?.ajuda)
     .map(([qual, nome]) => ({ nome, atual: janela === qual, abrir: () => setJanela(qual) }));
   useCantador(estado, som && estado?.comando === true, enviar);
@@ -57,6 +58,7 @@ export default function Telao() {
       {estado.fase === "espera" ? <Recepcao abrirSocorro={() => setJanela("socorro")} estado={estado} enviar={enviar} /> : estado.fase === "fim" ? <Encerramento estado={estado} enviar={enviar} />
         : <div className="lado"><Andamento estado={estado} enviar={enviar} /></div>}
       <Comandos abrirAjuda={() => setJanela("preparo")} estado={estado} enviar={enviar} som={som} setSom={setSom} musica={musica} setMusica={setMusica} />
+      {estado.fase === "espera" && estado.ajuda && janela === "bloqueio" && <Bloqueio abas={abas} windows={estado.ajuda.windows} aoFechar={fecharJanela} />}
       {estado.fase === "espera" && janela === "aula" && <Aula abas={abas} aoFechar={fecharJanela} />}
       {estado.fase === "espera" && estado.ajuda && janela === "preparo" && <Preparo abas={abas} ajuda={estado.ajuda} aoLiberar={() => enviar({ tipo: "liberar" })} aoFechar={fecharJanela} />}
       {estado.fase === "espera" && estado.ajuda && janela === "socorro" && <Socorro abas={abas} ajuda={estado.ajuda} aoLiberar={() => enviar({ tipo: "liberar" })} aoFechar={fecharJanela} />}

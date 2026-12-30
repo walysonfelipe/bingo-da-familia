@@ -41,9 +41,17 @@ Cada pessoa escreve o nome, escolhe um dos 8 personagens e toca em **Pronto**. N
 
 ## O sistema bloqueou?
 
+É normal na primeira vez, porque o jogo é caseiro e não tem assinatura paga. Depois que o telão abrir, estas instruções também ficam lá, em **Ajuda → O sistema bloqueou?**
+
 - **Windows, "O Windows protegeu o computador":** clique em **Mais informações → Executar assim mesmo**.
+
+  <img src="docs/ajuda-windows.png" width="560" alt="Na janela azul do Windows, clique primeiro em Mais informações e depois em Executar assim mesmo">
+
 - **Windows, aviso do firewall:** clique em **Permitir**, senão os celulares não entram. Já fechou o aviso? Veja [os celulares não abrem](#os-celulares-não-abrem).
 - **Mac, "não foi possível verificar":** abra **Ajustes do Sistema → Privacidade e Segurança**, desça até o aviso e clique em **Abrir Mesmo Assim**. Ou, no Terminal, digite `bash `, arraste o arquivo para a janela e tecle Enter.
+
+  <img src="docs/ajuda-mac.png" width="560" alt="Nos Ajustes do Sistema do Mac, entre em Privacidade e Segurança e clique em Abrir Mesmo Assim">
+
 - **iPhone, "Esta conexão não é segura":** toque em **Continuar**. O aviso aparece porque o jogo roda dentro da sua casa, sem passar pela internet. O jogo só pede um nome: não digite senha nem cartão.
 
 ## Os celulares não abrem?

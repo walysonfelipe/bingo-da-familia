@@ -13,4 +13,6 @@ O celular ficou em tela preta? No telao, clique em "O celular nao abre?" e depoi
 O Mac bloqueou? Ajustes do Sistema > Privacidade e Seguranca > "Abrir Mesmo Assim".
 O iPhone disse que a conexao nao e segura? Toque em "Continuar": o jogo roda dentro da sua casa.
 
+Com desenhos de onde clicar: no telao, em Ajuda > "O sistema bloqueou?", ou na pagina abaixo.
+
 Ajuda: https://github.com/walysonfelipe/bingo-da-familia
