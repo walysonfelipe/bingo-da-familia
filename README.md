@@ -28,7 +28,7 @@ Tem bordão que todo brasileiro conhece, suspense quando alguém está por uma e
 
 **Ele se atualiza sozinho.** Sempre que você abre, o jogo procura uma versão nova aqui no GitHub, baixa e confere antes de trocar. Sem internet, abre com a que você já tem. Para desligar isso, defina a variável `ATUALIZAR=0`.
 
-**3. Jogue.** O telão abre no navegador. A janela mostra os endereços e um código QR:
+**3. Jogue.** O telão abre no navegador e já mostra **Antes de começar**, um passo a passo com tudo o que falta para a partida. A janela mostra os endereços e um código QR:
 
 - **Telão:** `http://localhost:7575/telao`, só neste computador.
 - **Celulares:** aponte a câmera para o código QR.

@@ -1,5 +1,5 @@
 import {
-  CornersOut, MusicNotes, Pause, Play, Question, SkipForward, SpeakerHigh, SpeakerSlash, StopCircle, WifiSlash, X,
+  CornersOut, ListChecks, MusicNotes, Pause, Play, Question, SkipForward, SpeakerHigh, SpeakerSlash, StopCircle, WifiSlash, X,
 } from "@phosphor-icons/react";
 import {
   FAIXAS, LETRAS, TOTAL_BOLAS, VELOCIDADES, nomeDaBola, type DoCliente, type Estado, type JogadorVisivel, type Velocidade,
@@ -13,7 +13,9 @@ import { useConexao } from "./conexao.ts";
 import { bordaoDaBola, juntar } from "./frases.ts";
 import { FONTE_BOLA, Globo } from "./globo.ts";
 import { Analise, Vitoria } from "./momentos.tsx";
-import { Socorro } from "./Socorro.tsx";
+import { Preparo, Socorro } from "./Preparo.tsx";
+import bolo from "./imagens/festa/bolo.webp";
+import pipoca from "./imagens/festa/pipoca.webp";
 import { Podio, Premios, lugarDe, noPodio, porPontos } from "./Placar.tsx";
 import { Bola, Confete, Confirmar, DesenhoEtapa, Logo, NOME_ETAPA, Rosto } from "./pecas.tsx";
 import "./telao.css";
@@ -26,8 +28,10 @@ export default function Telao() {
   // Só o telão que comanda fala, para duas telas não falarem juntas.
   const [som, setSom] = useState(true);
   const [musica, setMusica] = useState(true);
-  const [aula, setAula] = useState(false);
-  const [socorro, setSocorro] = useState(false);
+  // undefined até a sala responder: com ela vazia, o preparo abre sozinho.
+  const [janela, setJanela] = useState<"preparo" | "aula" | "socorro" | null>();
+  if (estado && janela === undefined) setJanela(estado.ajuda && estado.jogadores.length === 0 ? "preparo" : null);
+  const fecharJanela = () => setJanela(null);
   useCantador(estado, som && estado?.comando === true, enviar);
   useMusica(estado, som && musica && estado?.comando === true);
   useTelaAcesa();
@@ -46,14 +50,16 @@ export default function Telao() {
       {erro && <p className="aviso erro" role="alert">{erro}</p>}
       <div className="cena">
         <GloboNaTela sorteadas={estado.sorteadas} girando={estado.fase === "sorteando" && !estado.pausada} />
+        {estado.fase === "espera" && <><img className="enfeite bolo" src={bolo} alt="" /><img className="enfeite pipoca" src={pipoca} alt="" /></>}
         {estado.pausada ? <p className="pausa" role="status">Partida pausada</p>
           : jogo && atual && <p key={atual} className="bordao">{bordaoDaBola(atual)}</p>}
       </div>
-      {estado.fase === "espera" ? <Recepcao abrirSocorro={() => setSocorro(true)} estado={estado} enviar={enviar} /> : estado.fase === "fim" ? <Encerramento estado={estado} enviar={enviar} />
+      {estado.fase === "espera" ? <Recepcao abrirSocorro={() => setJanela("socorro")} estado={estado} enviar={enviar} /> : estado.fase === "fim" ? <Encerramento estado={estado} enviar={enviar} />
         : <div className="lado"><Andamento estado={estado} enviar={enviar} /></div>}
-      <Comandos abrirAula={() => setAula(true)} estado={estado} enviar={enviar} som={som} setSom={setSom} musica={musica} setMusica={setMusica} />
-      {aula && estado.fase === "espera" && <Aula aoFechar={() => setAula(false)} />}
-      {socorro && estado.fase === "espera" && estado.ajuda && <Socorro ajuda={estado.ajuda} aoLiberar={() => enviar({ tipo: "liberar" })} aoFechar={() => setSocorro(false)} />}
+      <Comandos abrirAula={() => setJanela("aula")} abrirPreparo={() => setJanela("preparo")} estado={estado} enviar={enviar} som={som} setSom={setSom} musica={musica} setMusica={setMusica} />
+      {estado.fase === "espera" && janela === "aula" && <Aula aoFechar={fecharJanela} />}
+      {estado.fase === "espera" && estado.ajuda && janela === "preparo" && <Preparo ajuda={estado.ajuda} aoLiberar={() => enviar({ tipo: "liberar" })} aoFechar={fecharJanela} />}
+      {estado.fase === "espera" && estado.ajuda && janela === "socorro" && <Socorro ajuda={estado.ajuda} aoLiberar={() => enviar({ tipo: "liberar" })} aoFechar={fecharJanela} />}
       {estado.fase === "conferindo" && <Analise estado={estado} />}
       {vitoria && <Vitoria key={vitoria.etapa} vitoria={vitoria} estado={estado} />}
     </div>
@@ -155,7 +161,7 @@ function Lista({ estado, enviar }: Tela) {
   );
 }
 
-function Comandos({ abrirAula, estado, enviar, som, setSom, musica, setMusica }: Tela & { abrirAula: () => void; som: boolean; setSom: (s: boolean) => void; musica: boolean; setMusica: (m: boolean) => void }) {
+function Comandos({ abrirAula, abrirPreparo, estado, enviar, som, setSom, musica, setMusica }: Tela & { abrirAula: () => void; abrirPreparo: () => void; som: boolean; setSom: (s: boolean) => void; musica: boolean; setMusica: (m: boolean) => void }) {
   const falando = useFalando();
   if (!estado.comando)
     return <footer><p className="nota">Esta tela só assiste. Para comandar, abra o telão no computador do jogo.</p></footer>;
@@ -168,6 +174,7 @@ function Comandos({ abrirAula, estado, enviar, som, setSom, musica, setMusica }:
       {fase === "espera" && (
         <button className={`principal ${faltando === 0 && caidos.length === 0 && estado.jogadores.some((j) => j.conectado) ? "botao-pronto" : ""}`} disabled={!estado.jogadores.some((j) => j.conectado)} onClick={() => enviar({ tipo: "iniciar" })}><Play />Começar partida</button>
       )}
+      {fase === "espera" && <button onClick={abrirPreparo}><ListChecks weight="bold" />Antes de começar</button>}
       {fase === "espera" && <button onClick={abrirAula}><Question weight="bold" />Como jogar</button>}
       {fase === "espera" && (
         <span className="nota">

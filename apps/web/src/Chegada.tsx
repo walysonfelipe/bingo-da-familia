@@ -4,6 +4,8 @@ import { AnimatePresence, useAnimationControls, useReducedMotion } from "motion/
 import * as m from "motion/react-m";
 import { useEffect, useRef, useState, type Ref } from "react";
 import { Faiscas } from "./Abertura.tsx";
+import baloes from "./imagens/festa/baloes.webp";
+import brigadeiros from "./imagens/festa/brigadeiros.webp";
 import { Confirmar, Rosto, corDaPessoa } from "./pecas.tsx";
 import { presente, useNovidade, type Situacao } from "./Sala.tsx";
 import { Animado, MOLA, Troca } from "./Vivo.tsx";
@@ -45,7 +47,7 @@ export function Chegada({ estado, aoRemover }: { estado: Estado; aoRemover: (jog
           )}
         </h2>
         {lugares.length === 0 && (
-          <div className="plateia" aria-hidden>{PERSONAGENS.map((p) => <Rosto key={p.id} de={{ personagemId: p.id }} tamanho={5} />)}</div>
+          <div className="plateia" aria-hidden><img className="brigadeiros" src={brigadeiros} alt="" />{PERSONAGENS.map((p) => <Rosto key={p.id} de={{ personagemId: p.id }} tamanho={5} />)}<img className="baloes" src={baloes} alt="" /></div>
         )}
         <ul className={`lugares ${muitos ? "muitos" : ""} ${multidao ? "multidao" : ""}`}>
           <AnimatePresence mode="popLayout" initial={false}>
