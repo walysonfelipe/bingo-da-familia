@@ -9,6 +9,8 @@ jobs:
       matrix:
         os: [windows-latest, macos-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
+    # Sem vaga no Mac do GitHub, o resto ainda vale.
+    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     timeout-minutes: 15
     env:
       NODE_PORTATIL: "1"
@@ -16,6 +18,10 @@ jobs:
       SEM_PAUSA: "1"
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test scripts/atualizar.test.mjs
       - name: Abrir como uma pessoa abriria
         shell: bash
         run: |
@@ -40,3 +46,26 @@ jobs:
       - run: npm run tipos
       - run: npm run build
       - run: npm test
+  # Manual: pega o zip publicado, finge que é antigo e confere se ele se atualiza sozinho.
+  atualizacao:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+    timeout-minutes: 10
+    env:
+      ABRIR: "0"
+      SEM_PAUSA: "1"
+      NODE_PORTATIL: "1"
+    steps:
+      - shell: bash
+        run: |
+          curl -fsSL -o b.zip "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/bingo-da-familia.zip"
+          powershell -Command "Expand-Archive b.zip ."
+          cd "Bingo da Familia"
+          certa=$(cat versao.txt)
+          echo v0.0.1 > versao.txt
+          echo velho > apps/sobra.txt
+          cmd //c "Jogar no Windows.bat" > saida.txt 2>&1 &
+          for i in $(seq 60); do sleep 3; curl -fs http://localhost:7575/telao > /dev/null && break; done
+          cat saida.txt
+          curl -fsS -o /dev/null http://localhost:7575/telao
+          [ "$(cat versao.txt)" = "$certa" ] && [ ! -e apps/sobra.txt ]

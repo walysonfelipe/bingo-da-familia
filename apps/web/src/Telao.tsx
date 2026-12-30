@@ -1,10 +1,11 @@
 import {
-  CornersOut, MusicNotes, Pause, Play, SkipForward, SpeakerHigh, SpeakerSlash, StopCircle, WifiSlash, X,
+  CornersOut, MusicNotes, Pause, Play, Question, SkipForward, SpeakerHigh, SpeakerSlash, StopCircle, WifiSlash, X,
 } from "@phosphor-icons/react";
 import {
   FAIXAS, LETRAS, TOTAL_BOLAS, VELOCIDADES, nomeDaBola, type DoCliente, type Estado, type JogadorVisivel, type Velocidade,
 } from "@bingo/regras";
 import { useEffect, useRef, useState } from "react";
+import { Aula } from "./Aula.tsx";
 import { Chegada } from "./Chegada.tsx";
 import { Animado, Troca } from "./Vivo.tsx";
 import { useCantador, useFalando, useMusica } from "./cantador.ts";
@@ -24,6 +25,7 @@ export default function Telao() {
   // Só o telão que comanda fala, para duas telas não falarem juntas.
   const [som, setSom] = useState(true);
   const [musica, setMusica] = useState(true);
+  const [aula, setAula] = useState(false);
   useCantador(estado, som && estado?.comando === true, enviar);
   useMusica(estado, som && musica && estado?.comando === true);
   useTelaAcesa();
@@ -47,7 +49,8 @@ export default function Telao() {
       </div>
       {estado.fase === "espera" ? <Recepcao estado={estado} enviar={enviar} /> : estado.fase === "fim" ? <Encerramento estado={estado} enviar={enviar} />
         : <div className="lado"><Andamento estado={estado} enviar={enviar} /></div>}
-      <Comandos estado={estado} enviar={enviar} som={som} setSom={setSom} musica={musica} setMusica={setMusica} />
+      <Comandos abrirAula={() => setAula(true)} estado={estado} enviar={enviar} som={som} setSom={setSom} musica={musica} setMusica={setMusica} />
+      {aula && estado.fase === "espera" && <Aula aoFechar={() => setAula(false)} />}
       {estado.fase === "conferindo" && <Analise estado={estado} />}
       {vitoria && <Vitoria key={vitoria.etapa} vitoria={vitoria} estado={estado} />}
     </div>
@@ -140,7 +143,7 @@ function Lista({ estado, enviar }: Tela) {
   );
 }
 
-function Comandos({ estado, enviar, som, setSom, musica, setMusica }: Tela & { som: boolean; setSom: (s: boolean) => void; musica: boolean; setMusica: (m: boolean) => void }) {
+function Comandos({ abrirAula, estado, enviar, som, setSom, musica, setMusica }: Tela & { abrirAula: () => void; som: boolean; setSom: (s: boolean) => void; musica: boolean; setMusica: (m: boolean) => void }) {
   const falando = useFalando();
   if (!estado.comando)
     return <footer><p className="nota">Esta tela só assiste. Para comandar, abra o telão no computador do jogo.</p></footer>;
@@ -153,6 +156,7 @@ function Comandos({ estado, enviar, som, setSom, musica, setMusica }: Tela & { s
       {fase === "espera" && (
         <button className={`principal ${faltando === 0 && caidos.length === 0 && estado.jogadores.some((j) => j.conectado) ? "botao-pronto" : ""}`} disabled={!estado.jogadores.some((j) => j.conectado)} onClick={() => enviar({ tipo: "iniciar" })}><Play />Começar partida</button>
       )}
+      {fase === "espera" && <button onClick={abrirAula}><Question weight="bold" />Como jogar</button>}
       {fase === "espera" && (
         <span className="nota">
           <Animado><Troca texto={!estado.jogadores.some((j) => j.conectado) ? "Libera quando alguém entrar" : faltando === 0 ? (caidos.length > 0 ? `Prontos, mas ${juntar(caidos)} ${caidos.length > 1 ? "estão" : "está"} sem conexão` : "Todos prontos!") : faltando === 1 ? "Falta 1 pessoa dar pronto" : `Faltam ${faltando} pessoas darem pronto`} /></Animado>

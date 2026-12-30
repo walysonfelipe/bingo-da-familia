@@ -24,14 +24,16 @@ Tem bordão que todo brasileiro conhece, suspense quando alguém está por uma e
 | Mac | dois cliques em `Jogar no Mac.command` |
 | Linux | `./jogar-no-linux.sh` no terminal |
 
-Não precisa instalar nada. Se o computador não tiver o Node.js, ele é baixado sozinho na primeira vez e fica dentro da pasta do jogo. Depois disso, abre sem internet.
+**No Windows não precisa instalar nada**, e no Mac e no Linux também não. Nem Node.js, nem Git, nem outro programa: se faltar alguma peça, o jogo baixa sozinho na primeira vez e guarda dentro da própria pasta. Para desinstalar, apague a pasta. Depois da primeira vez, abre até sem internet.
+
+**Ele se atualiza sozinho.** Sempre que você abre, o jogo procura uma versão nova aqui no GitHub, baixa e confere antes de trocar. Sem internet, abre com a que você já tem. Para desligar isso, defina a variável `ATUALIZAR=0`.
 
 **3. Jogue.** O telão abre no navegador. A janela mostra os endereços e um código QR:
 
 - **Telão:** `http://localhost:7575/telao`, só neste computador.
 - **Celulares:** aponte a câmera para o código QR.
 
-Cada pessoa escreve o nome, escolhe um dos 8 personagens e toca em **Pronto**. Não há limite de pessoas, e o personagem pode repetir. Quem começa a partida é o telão. Deixe a janela aberta; para fechar, use Ctrl+C. O placar zera ao fechar.
+Cada pessoa escreve o nome, escolhe um dos 8 personagens e toca em **Pronto**. Não há limite de pessoas, e o personagem pode repetir. Quem começa a partida é o telão, e o botão **Como jogar** explica tudo para quem nunca jogou. Deixe a janela aberta; para fechar, use Ctrl+C. O placar zera ao fechar.
 
 ## O sistema bloqueou?
 
@@ -65,6 +67,6 @@ npm run tipos
 - `apps/web`: telão e celular. Os personagens ficam em `public/personagens`. As falas estão em [docs/falas.md](docs/falas.md).
 - `scripts`: o que os arquivos "Jogar" executam.
 
-Os arquivos "Jogar" também funcionam com o código baixado por `git clone`: na primeira vez, instalam e montam tudo.
+Os arquivos "Jogar" também funcionam com o código baixado por `git clone`: na primeira vez, instalam e montam tudo. A atualização automática vale só para o zip; no clone, use `git pull`.
 
-Para publicar um zip novo, envie uma tag: `git tag v0.1.1 && git push origin v0.1.1`. O GitHub monta o zip, abre no Windows, Mac e Linux e só publica se funcionar nos três.
+Para publicar um zip novo, envie uma tag: `git tag v0.2.1 && git push origin v0.2.1`. O GitHub monta o zip, abre no Windows e no Linux e só publica se funcionar nos dois. No Mac, teste antes.

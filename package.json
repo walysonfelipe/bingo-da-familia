@@ -10,7 +10,7 @@
     "jogar": "node scripts/jogar.mjs",
     "start": "node apps/server/src/index.ts",
     "build": "vite build apps/web",
-    "test": "node --test 'packages/*/test/*.test.ts' 'apps/*/test/*.test.ts'",
+    "test": "node --test 'packages/*/test/*.test.ts' 'apps/*/test/*.test.ts' 'scripts/*.test.mjs'",
     "falas": "node apps/web/falas.ts",
     "tipos": "tsc --noEmit"
   },

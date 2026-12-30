@@ -189,3 +189,34 @@ html.telao { font-size: clamp(13px, min(1.18vw, 2.1vh), 44px); }
 /* Sala vazia: os desenhos esperam apagados, sem lugar de ninguém. */
 .plateia { display: flex; justify-content: center; gap: 1.6rem; padding: 1.2rem 0; }
 .plateia .rosto { opacity: .55; }
+
+/* Como jogar: um passo por vez, grande para ler do sofá. */
+.aula { position: fixed; inset: 0; z-index: 12; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: 1rem; padding: 1.6rem 2.4rem; outline: 0; background: radial-gradient(circle at 30% 45%, #3a2560 0, #221c36 45%, var(--fundo) 85%); animation: surgir .25s; }
+.aula header { display: flex; align-items: center; justify-content: space-between; }
+.telao .aula h2 { font-family: var(--festa); font-weight: 400; font-size: 2rem; color: var(--destaque); }
+.aula section { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: 3.5rem; min-height: 0; }
+.aula-cena { --lado: min(26rem, 52dvh); display: grid; justify-items: center; gap: 1.6rem; animation: sair .4s cubic-bezier(.3, 1.4, .5, 1); }
+.aula-texto { display: grid; justify-items: start; gap: 1.1rem; animation: surgir .5s; }
+.aula-numero { display: grid; place-items: center; width: 4.4rem; height: 4.4rem; border-radius: 50%; background: var(--destaque); color: var(--tinta); font: 400 2.6rem var(--festa); }
+.aula h3 { margin: 0; font-family: var(--festa); font-weight: 400; font-size: 3.5rem; line-height: 1.05; text-wrap: balance; }
+.aula p { font-size: 1.9rem; line-height: 1.35; text-wrap: pretty; }
+.aula p b { color: var(--destaque); }
+.aula-entrada { display: flex; align-items: center; gap: 2.4rem; }
+.aula-entrada img { width: 17rem; height: 17rem; border-radius: 1rem; }
+.aula-entrada > div { display: grid; grid-template-columns: auto auto; gap: .9rem; }
+.aula-entrada .rosto img { width: 100%; height: 100%; border-radius: 0; }
+.aula-marcar { display: flex; align-items: center; gap: 2rem; --lado: min(22rem, 46dvh); }
+.aula-marcar .bola.grande { width: 11rem; height: 11rem; font-size: 4.4rem; }
+.aula-botao { display: inline-flex; align-items: center; gap: .6rem; padding: .7rem 3rem; border-radius: 1rem; background: var(--destaque); color: var(--tinta); font: 400 2.1rem var(--festa); animation: pulsar .8s ease-in-out infinite alternate; }
+.aula-premios { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; width: 100%; margin: 0; padding: 0; }
+.aula-premios li { display: grid; justify-items: center; gap: .5rem; padding: 1.3rem 1rem; border: 0; border-radius: 1.3rem; background: var(--painel); text-align: center; }
+.aula-premios .desenho { zoom: 1.7; }
+.aula-premios b { font: 400 1.8rem/1.1 var(--festa); color: var(--destaque); }
+.aula-premios span:not(.desenho) { font-size: 1.25rem; }
+.aula-premios i { font-style: normal; font-size: 1.1rem; color: var(--suave); }
+.telao .aula footer { grid-area: auto; justify-content: space-between; }
+.aula ol { list-style: none; display: flex; gap: .5rem; margin: 0; padding: 0; }
+.aula ol li { padding: 0; border: 0; }
+.telao .aula ol button { display: grid; place-items: center; min-height: 2.6rem; width: 2.6rem; padding: 0; border: 0; background: none; }
+.aula ol button::before { content: ""; width: .95rem; height: .95rem; border-radius: 99px; background: var(--apagado); transition: width .3s, background-color .3s; }
+.aula ol [aria-current]::before { width: 2.2rem; background: var(--destaque); }

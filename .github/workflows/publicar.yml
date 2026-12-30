@@ -15,7 +15,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm test
-      - run: ./scripts/empacotar.sh
+      - run: ./scripts/empacotar.sh "$GITHUB_REF_NAME"
       - uses: actions/upload-artifact@v4
         with:
           name: zip
@@ -26,7 +26,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        # O Mac do GitHub vive sem vaga e travaria a publicação; ele fica em testar.yml.
+        os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     env:
@@ -42,13 +43,11 @@ jobs:
         run: |
           case "$RUNNER_OS" in
             Windows) powershell -Command "Expand-Archive bingo-da-familia.zip ." ;;
-            macOS) ditto -xk bingo-da-familia.zip . ;;
             *) unzip -q bingo-da-familia.zip ;;
           esac
           cd "Bingo da Familia"
           case "$RUNNER_OS" in
             Windows) cmd //c "Jogar no Windows.bat" > saida.txt 2>&1 & ;;
-            macOS) "./Jogar no Mac.command" > saida.txt 2>&1 & ;;
             *) ./jogar-no-linux.sh > saida.txt 2>&1 & ;;
           esac
           for i in $(seq 90); do
