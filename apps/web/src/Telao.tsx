@@ -5,7 +5,6 @@ import {
   FAIXAS, LETRAS, TOTAL_BOLAS, VELOCIDADES, nomeDaBola, type DoCliente, type Estado, type JogadorVisivel, type Velocidade,
 } from "@bingo/regras";
 import { useEffect, useRef, useState } from "react";
-import { Aula } from "./Aula.tsx";
 import { Chegada } from "./Chegada.tsx";
 import { Animado, Troca } from "./Vivo.tsx";
 import { useCantador, useFalando, useMusica } from "./cantador.ts";
@@ -13,8 +12,7 @@ import { useConexao } from "./conexao.ts";
 import { bordaoDaBola, juntar } from "./frases.ts";
 import { FONTE_BOLA, Globo } from "./globo.ts";
 import { Analise, Vitoria } from "./momentos.tsx";
-import { Bloqueio } from "./Bloqueio.tsx";
-import { Preparo, Socorro } from "./Preparo.tsx";
+import { Guia, PASSO_LIBERAR } from "./Guia.tsx";
 import { Podio, Premios, lugarDe, noPodio, porPontos } from "./Placar.tsx";
 import { Bola, Confete, Confirmar, DesenhoEtapa, Logo, NOME_ETAPA, Rosto } from "./pecas.tsx";
 import "./telao.css";
@@ -27,13 +25,9 @@ export default function Telao() {
   // Só o telão que comanda fala, para duas telas não falarem juntas.
   const [som, setSom] = useState(true);
   const [musica, setMusica] = useState(true);
-  // undefined até a sala responder: com ela vazia, o preparo abre sozinho.
-  const [janela, setJanela] = useState<"preparo" | "aula" | "socorro" | "bloqueio" | null>();
-  if (estado && janela === undefined) setJanela(estado.ajuda && estado.jogadores.length === 0 ? "preparo" : null);
-  const fecharJanela = () => setJanela(null);
-  const abas = ([["preparo", "Antes de começar"], ["aula", "Como jogar"], ["socorro", "O celular não abre?"], ["bloqueio", "O sistema bloqueou?"]] as const)
-    .filter(([qual]) => qual === "aula" || estado?.ajuda)
-    .map(([qual, nome]) => ({ nome, atual: janela === qual, abrir: () => setJanela(qual) }));
+  // O passo em que o guia está aberto. undefined até a sala responder: com ela vazia, abre sozinho.
+  const [guia, setGuia] = useState<number | null>();
+  if (estado && guia === undefined) setGuia(estado.ajuda && estado.jogadores.length === 0 ? 0 : null);
   useCantador(estado, som && estado?.comando === true, enviar);
   useMusica(estado, som && musica && estado?.comando === true);
   useTelaAcesa();
@@ -55,13 +49,12 @@ export default function Telao() {
         {estado.pausada ? <p className="pausa" role="status">Partida pausada</p>
           : jogo && atual && <p key={atual} className="bordao">{bordaoDaBola(atual)}</p>}
       </div>
-      {estado.fase === "espera" ? <Recepcao abrirSocorro={() => setJanela("socorro")} estado={estado} enviar={enviar} /> : estado.fase === "fim" ? <Encerramento estado={estado} enviar={enviar} />
+      {estado.fase === "espera" ? <Recepcao abrirSocorro={() => setGuia(PASSO_LIBERAR)} estado={estado} enviar={enviar} /> : estado.fase === "fim" ? <Encerramento estado={estado} enviar={enviar} />
         : <div className="lado"><Andamento estado={estado} enviar={enviar} /></div>}
-      <Comandos abrirAjuda={() => setJanela("preparo")} estado={estado} enviar={enviar} som={som} setSom={setSom} musica={musica} setMusica={setMusica} />
-      {estado.fase === "espera" && estado.ajuda && janela === "bloqueio" && <Bloqueio abas={abas} windows={estado.ajuda.windows} aoFechar={fecharJanela} />}
-      {estado.fase === "espera" && janela === "aula" && <Aula abas={abas} aoFechar={fecharJanela} />}
-      {estado.fase === "espera" && estado.ajuda && janela === "preparo" && <Preparo abas={abas} ajuda={estado.ajuda} aoLiberar={() => enviar({ tipo: "liberar" })} aoFechar={fecharJanela} />}
-      {estado.fase === "espera" && estado.ajuda && janela === "socorro" && <Socorro abas={abas} ajuda={estado.ajuda} aoLiberar={() => enviar({ tipo: "liberar" })} aoFechar={fecharJanela} />}
+      <Comandos abrirAjuda={() => setGuia(0)} estado={estado} enviar={enviar} som={som} setSom={setSom} musica={musica} setMusica={setMusica} />
+      {estado.fase === "espera" && estado.ajuda && typeof guia === "number" && (
+        <Guia ajuda={estado.ajuda} inicio={guia} aoLiberar={() => enviar({ tipo: "liberar" })} aoFechar={() => setGuia(null)} />
+      )}
       {estado.fase === "conferindo" && <Analise estado={estado} />}
       {vitoria && <Vitoria key={vitoria.etapa} vitoria={vitoria} estado={estado} />}
     </div>

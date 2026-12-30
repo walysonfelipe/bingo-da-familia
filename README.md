@@ -32,16 +32,16 @@ Tem bordão que todo brasileiro conhece, suspense quando alguém está por uma e
 
 **Ele se atualiza sozinho.** Sempre que você abre, o jogo procura uma versão nova aqui no GitHub, baixa e confere antes de trocar. Sem internet, abre com a que você já tem. Para desligar isso, defina a variável `ATUALIZAR=0`.
 
-**3. Jogue.** O telão abre no navegador e já mostra **Antes de começar**, um passo a passo com tudo o que falta para a partida. A janela mostra os endereços e um código QR:
+**3. Jogue.** O telão abre no navegador e já mostra o **Passo a passo**, do Wi-Fi ao começo da partida. Para rever, clique em **Ajuda**. A janela mostra os endereços e um código QR:
 
 - **Telão:** `http://localhost:7575/telao`, só neste computador.
 - **Celulares:** aponte a câmera para o código QR.
 
-Cada pessoa escreve o nome, escolhe um dos 8 personagens e toca em **Pronto**. Não há limite de pessoas, e o personagem pode repetir. Quem começa a partida é o telão, e o botão **Como jogar** explica tudo para quem nunca jogou. Deixe a janela aberta; para fechar, use Ctrl+C. O placar zera ao fechar.
+Cada pessoa escreve o nome, escolhe um dos 8 personagens e toca em **Pronto**. Não há limite de pessoas, e o personagem pode repetir. Quem começa a partida é o telão, e o botão **Ajuda** explica tudo para quem nunca jogou. Deixe a janela aberta; para fechar, use Ctrl+C. O placar zera ao fechar.
 
 ## O sistema bloqueou?
 
-É normal na primeira vez, porque o jogo é caseiro e não tem assinatura paga. Depois que o telão abrir, estas instruções também ficam lá, em **Ajuda → O sistema bloqueou?**
+É normal na primeira vez, porque o jogo é caseiro e não tem assinatura paga. Depois que o telão abrir, estas instruções também ficam lá, no botão **Ajuda**.
 
 - **Windows, "O Windows protegeu o computador":** clique em **Mais informações → Executar assim mesmo**.
 
@@ -56,7 +56,7 @@ Cada pessoa escreve o nome, escolhe um dos 8 personagens e toca em **Pronto**. N
 
 ## Os celulares não abrem?
 
-O celular fica **em tela preta ou carregando sem parar**? Quase sempre é o computador barrando a entrada. No telão, clique em **O celular não abre?** e siga os passos. É rápido:
+O celular fica **em tela preta ou carregando sem parar**? Quase sempre é o computador barrando a entrada. No telão, clique em **Ajuda** e siga os passos. É rápido:
 
 1. **Mesmo Wi-Fi.** Celular e computador na mesma rede. Não vale 4G, 5G nem a rede de visitantes.
 2. **No Windows, libere os celulares.** Clique em **Liberar celulares** e, na janela do Windows, em **Sim**.
