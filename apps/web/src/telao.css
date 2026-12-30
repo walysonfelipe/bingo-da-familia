@@ -1,0 +1,184 @@
+/* Tudo em rem: a tela inteira cresce junto com a TV. */
+html.telao { font-size: clamp(13px, min(1.18vw, 2.1vh), 44px); }
+.telao .palco { height: 100dvh; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1fr); gap: 1rem 2rem; padding: 1.2rem 2rem; }
+.telao .cena { position: relative; min-height: 0; }
+.telao .globo { position: absolute; inset: 0; }
+.telao .globo canvas { display: block; }
+.telao .simples { display: grid; place-items: center; font-size: 2rem; font-weight: 600; }
+.telao .simples .bola.grande { width: 22rem; height: 22rem; }
+.telao .simples .miolo { font-size: 9rem; }
+.telao .cena .pausa { position: absolute; inset: 1rem 20% auto; font-size: 1.4rem; }
+.telao .bordao { position: absolute; inset: 0 0 auto; z-index: 1; text-align: center; font-family: var(--festa); font-size: 2.4rem; line-height: 1.1; color: var(--destaque); text-wrap: balance; animation: sair .35s ease-out; }
+.telao .lado { display: flex; flex-direction: column; justify-content: safe center; gap: 1.2rem; min-height: 0; overflow: auto; padding: .3rem; }
+.telao h1 { font-size: 3rem; }
+.telao h2 { font-size: 1.5rem; }
+
+.telao button { min-height: 3rem; padding: .4rem 1.1rem; border-radius: .75rem; }
+.telao footer { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; }
+.telao footer .principal { min-width: 13rem; font-size: 1.25rem; }
+/* Ajustes do admin: uma barrinha só, discreta, no canto. */
+.ajustes { display: flex; align-items: center; gap: .15rem; margin-left: auto; padding: .2rem; border-radius: .75rem; background: var(--painel); }
+.telao .ajustes button { min-height: 2.1rem; padding: 0 .65rem; border: 0; border-radius: .55rem; background: none; color: var(--suave); font-size: .9rem; }
+.telao .ajustes button:hover:enabled { color: var(--claro); }
+.telao .ajustes button:focus-visible { outline-width: 2px; outline-offset: 0; }
+.ajustes fieldset { display: flex; margin: 0 .2rem 0 0; padding: 0 .3rem 0 0; border: 0; border-right: 1px solid var(--traco); }
+.telao .ajustes fieldset button[aria-pressed="true"], .telao .ajustes fieldset button[aria-pressed="true"]:hover:enabled { background: var(--claro); color: var(--tinta); }
+.telao .ajustes .icone { position: relative; width: 2.1rem; padding: 0; font-size: 1.15rem; }
+.ajustes .icone[aria-pressed="false"] { color: var(--apagado); }
+.ajustes .icone[aria-label="Música"][aria-pressed="false"]::before { content: ""; position: absolute; width: 1.5rem; height: 2px; border-radius: 1px; background: currentColor; transform: rotate(45deg); }
+
+.telao .principal:disabled { opacity: 1; background: var(--painel); border-color: var(--traco); color: var(--apagado); }
+
+/* Espera: logo | globo | entrada, e a faixa de quem chegou embaixo. */
+.telao .espera { grid-template: "logo cena entrada" minmax(0, 1fr) "chegada chegada chegada" auto "comandos comandos comandos" auto / minmax(0, 1fr) minmax(0, 1.15fr) 21rem; }
+.espera h1 { grid-area: logo; min-width: 0; }
+.espera .logo { max-height: 100%; object-fit: contain; }
+.espera .cena { grid-area: cena; }
+.espera footer { grid-area: comandos; }
+.entrada { grid-area: entrada; align-self: center; display: grid; justify-items: center; gap: .9rem; padding: 1.3rem; border-radius: 1.4rem; background: var(--painel); text-align: center; }
+.entrada img { width: 14rem; height: 14rem; border-radius: .8rem; }
+.entrada p { font-size: 1.1rem; text-wrap: balance; }
+.entrada b { display: block; margin-top: .3rem; font-size: 1.3rem; color: var(--destaque); overflow-wrap: anywhere; }
+.chegada { grid-area: chegada; display: grid; gap: .8rem; }
+.telao .chegada h2 { justify-content: space-between; }
+.chegada h2 small { font-size: 1.1rem; font-weight: 400; }
+.lugares { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: .7rem; }
+.lugares li { position: relative; display: grid; justify-items: center; align-content: start; gap: .5rem; padding: 1rem .5rem .8rem; border: 2px solid transparent; border-radius: 1.1rem; background: var(--painel); text-align: center; }
+.lugares .nome { display: grid; line-height: 1.25; min-width: 0; }
+.lugares .nome b { font-size: 1.15rem; }
+.lugares small { display: inline-flex; align-items: center; justify-content: center; gap: .3em; font-size: 1rem; }
+.lugares .pronto { border-color: var(--destaque); }
+.lugares .pronto small { color: var(--destaque); }
+.lugares .vazio { background: none; border: 2px dashed var(--traco); }
+.lugares .vazio .rosto { filter: grayscale(1); opacity: .4; }
+.lugares .vazio b { font-weight: 500; color: var(--suave); }
+.lugares .vazio small { color: var(--apagado); }
+.lugares .ausente .rosto { opacity: .45; }
+.telao .lugares button { position: absolute; top: .2rem; right: .2rem; min-width: 2.4rem; min-height: 2.4rem; padding: .2rem .5rem; }
+.lugares li { transition: border-color .35s, background-color .35s; }
+.lugares .rosto { transition: filter .5s, opacity .5s; }
+.lugares .escolhendo { border-color: color-mix(in srgb, var(--cor) 75%, white); }
+.lugares .ausente { border-color: color-mix(in srgb, var(--erro) 60%, transparent); animation: perder-sinal .5s ease-in-out; }
+.lugares .ausente small { color: var(--erro); }
+.lugares .ausente .rosto { filter: grayscale(.8); }
+.retrato { position: relative; display: inline-grid; }
+/* Escolhendo: um tracejado gira em volta do rosto. */
+.escolhendo .retrato::after { content: ""; position: absolute; inset: -.4rem; border-radius: 50%; border: .18rem dashed color-mix(in srgb, var(--cor) 60%, white); animation: volta-inteira 7s linear infinite; }
+.pronto .retrato .rosto { box-shadow: 0 0 0 .22rem var(--destaque); }
+.vazio .retrato { animation: esperar-gente 3.2s ease-in-out calc(var(--ordem) * .25s) infinite; }
+.distintivo { position: absolute; right: -.5rem; bottom: -.35rem; display: grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; border: .2rem solid var(--painel); background: var(--destaque); color: var(--tinta); font-size: 1rem; }
+.muitos .distintivo { right: -.35rem; bottom: -.3rem; width: 1.25rem; height: 1.25rem; border-width: .12rem; font-size: .7rem; }
+.muitos .escolhendo .retrato::after { inset: -.2rem; border-width: .12rem; }
+.sem-sinal { background: var(--erro); color: #7a1010; }
+.sem-sinal svg { animation: procurar-sinal 1.1s ease-in-out infinite; }
+.estouro { position: absolute; left: 50%; top: 50%; z-index: 2; }
+.estouro .faisca { position: absolute; }
+/* Chegou: a cor da pessoa acende o lugar. Ficou pronto: passa um brilho dourado. */
+.clarao { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: var(--cor); opacity: 0; animation: apagar-clarao .9s ease-out; }
+.clarao.dourado { background: linear-gradient(105deg, transparent 35%, rgb(255 210 46 / .8) 50%, transparent 65%) 130% 0 / 260% 100% no-repeat; animation: passar-brilho .8s ease-out; }
+.lugares li > :not(.clarao) { position: relative; }
+.telao .lugares li > button { position: absolute; z-index: 3; }
+/* Todos prontos: uma ola percorre os lugares. */
+.todos-prontos .pronto .rosto { animation: ola-dos-prontos 2.6s ease-in-out calc(var(--ordem) * .12s) infinite; }
+.todos-prontos h2 > span:first-child { color: var(--destaque); }
+.telao .chegada .novidade { display: inline-flex; align-items: center; gap: 1rem; }
+.telao .chegada .novidade .saiu { padding: 0 .7em; border-radius: 99px; background: var(--erro); color: #7a1010; }
+/* Uma luz por pessoa na sala: apagada escolhendo, acesa pronta, vermelha sem conexão. */
+.novidade > .luzes { display: inline-flex; gap: .4rem; }
+.luzes i { flex: none; width: .85rem; height: .85rem; border-radius: 50%; border: .15rem solid var(--apagado); transition: background-color .3s, border-color .3s, box-shadow .3s; }
+.luzes .luz-pronto { background: var(--destaque); border-color: var(--destaque); box-shadow: 0 0 .7rem rgb(255 210 46 / .7); }
+.luzes .luz-caiu { background: var(--erro); border-color: var(--erro); animation: procurar-sinal 1.1s ease-in-out infinite; }
+@keyframes perder-sinal { 20%, 60% { translate: -.4rem 0; } 40%, 80% { translate: .4rem 0; } }
+@keyframes procurar-sinal { 50% { opacity: .25; } }
+@keyframes esperar-gente { 50% { transform: scale(.94); opacity: .7; } }
+@keyframes apagar-clarao { from { opacity: .9; } }
+@keyframes passar-brilho { from { opacity: 1; } to { opacity: 1; background-position: -30% 0; } }
+@keyframes ola-dos-prontos { 0%, 24%, 100% { transform: none; } 12% { transform: translateY(-.7rem); } }
+.lugares.muitos { grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr)); max-height: 12.2rem; overflow: auto; }
+.muitos li { grid-template-columns: auto minmax(0, 1fr); justify-items: start; align-items: center; padding: .4rem 2.4rem .4rem .7rem; text-align: left; }
+.muitos .nome small { justify-content: start; white-space: nowrap; }
+
+.telao .placa { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.telao .valendo { gap: 1.2rem; font-size: 1.3rem; }
+.telao .valendo b { font-size: 3rem; }
+.telao .valendo .desenho { grid-template-columns: repeat(5, .85rem); gap: .2rem; }
+.telao .valendo .desenho i { height: .85rem; }
+.telao .ultimas { gap: .6rem; }
+.telao .bola { width: 4.4rem; height: 4.4rem; }
+.telao .miolo { font-size: 1.6rem; }
+
+.painel { display: grid; gap: .35rem; font-variant-numeric: tabular-nums; }
+.painel div { display: grid; grid-template-columns: 1.4fr repeat(15, 1fr); gap: .25rem; }
+.painel b, .painel span { display: grid; place-items: center; height: 2.9rem; border-radius: .4rem; font-size: 1.35rem; font-weight: 600; }
+.painel b { font-weight: 400; background: var(--cor); color: #fff; font-size: 1.7rem; }
+.painel span { background: var(--painel); color: var(--apagado); }
+.painel .saiu { background: var(--claro); color: var(--tinta); }
+.painel .atual { background: var(--destaque); color: var(--tinta); }
+
+.gente { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: .5rem; }
+.gente li { display: flex; align-items: center; gap: .7rem; padding: .4rem .3rem .4rem .7rem; border: 0; border-radius: .8rem; background: var(--painel); }
+.gente .nome { flex: 1; min-width: 0; display: grid; line-height: 1.2; }
+.gente small { font-size: 1rem; }
+.gente .quase { color: var(--destaque); }
+.gente .ausente .rosto { opacity: .45; filter: grayscale(.8); }
+.gente .rosto { transition: filter .5s, opacity .5s; }
+.gente .ausente { animation: perder-sinal .5s ease-in-out; }
+.gente .ausente svg:not(button svg) { color: var(--erro); animation: procurar-sinal 1.1s ease-in-out infinite; }
+.telao .gente button { min-width: 2.6rem; min-height: 2.6rem; padding: .2rem; text-decoration: none; }
+
+/* Fim: o globo some (segue montado para a próxima) e o pódio toma o lugar dele. */
+.telao .encerrada { background: radial-gradient(circle at 26% 30%, #5a2f9e 0, #3a2560 26%, var(--fundo) 62%); }
+.encerrada .cena { position: absolute; inset: 0; visibility: hidden; }
+.encerrada > :not(.cena, .confete, .aviso) { position: relative; z-index: 1; }
+.encerrada > .confete { position: absolute; }
+.encerrada > .vencedores { grid-area: 1 / 1; }
+.encerrada > .lado { grid-area: 1 / 2; }
+.encerrada > footer { grid-area: 2 / 1 / 3 / -1; }
+.vencedores { min-height: 0; display: grid; align-content: safe center; justify-items: center; gap: 1rem; text-align: center; }
+.vencedores .logo { width: 13rem; }
+.vencedores h1 { font-size: 3rem; line-height: 1.05; color: var(--destaque); text-wrap: balance; }
+.vencedores .podio { width: min(100%, 38rem); gap: .8rem; padding-top: 3rem; }
+.vencedores .podio.de-2 { grid-template-columns: 12rem 14rem; }
+.vencedores .podio.de-1 { grid-template-columns: 17rem; }
+.vencedores .podio li > b { font-size: 1.4rem; }
+.vencedores .podio .posto-1 > b { font-size: 1.8rem; }
+.vencedores .quem-subiu > svg { top: -2.9rem; font-size: 3.6rem; }
+.vencedores .degrau { padding-top: 1rem; font-size: 1.3rem; }
+.vencedores .degrau strong { font-size: 2.6rem; }
+.vencedores .posto-1 .degrau { min-height: 12rem; }
+.vencedores .posto-1 .degrau strong { font-size: 4rem; }
+.vencedores .posto-1 .degrau > span { font-size: 1.7rem; }
+.vencedores .posto-2 .degrau { min-height: 9rem; }
+.vencedores .posto-3 .degrau { min-height: 6.8rem; }
+.encerrada .premios { gap: .8rem; }
+.encerrada .premios li { gap: .7rem; padding: 1.1rem 1.2rem; }
+.encerrada .premios p > b { font-size: 1.7rem; }
+.encerrada .premios strong { font-size: 1.6rem; }
+.encerrada .premios .premiados { font-size: 1.25rem; gap: .6rem; }
+.encerrada .premios small { font-size: 1.05rem; color: inherit; }
+.encerrada .premios .desenho { grid-template-columns: repeat(5, .5rem); }
+.encerrada .premios .desenho i { width: .5rem; height: .5rem; }
+.encerrada .gente li { background: rgb(255 255 255 / .1); }
+
+/* Na TV cabe tudo maior. */
+.telao .momento { --lado: min(27rem, 46dvh, 100vw - 3rem); gap: 1rem; }
+.telao .momento.varios { --lado: min(27rem, 46dvh, 100vw - 3rem); }
+.telao .momento h2 { font-size: 3.4rem; }
+.telao .momento .pontos { font-size: 1.5rem; }
+.telao .quem { font-size: 1.7rem; }
+.telao .situacao, .telao .veredito, .telao .proxima { font-size: 1.3rem; }
+.telao .situacao b, .telao .proxima b { font-size: 1.6rem; }
+.telao .passos button { min-height: 0; padding: .3rem; }
+
+@media (max-width: 800px) {
+  .telao .palco { height: auto; min-height: 100dvh; grid-template: 60vw auto auto / minmax(0, 1fr); padding: 1rem; }
+  .telao .encerrada { grid-template: auto auto auto / minmax(0, 1fr); }
+  .encerrada > .lado { grid-area: 2 / 1; }
+  .encerrada > footer { grid-area: 3 / 1; }
+  .ajustes { margin-left: 0; }
+  .telao .espera { grid-template: "logo" auto "entrada" auto "chegada" auto "cena" 70vw "comandos" auto / minmax(0, 1fr); }
+  .entrada { justify-self: center; }
+}
+/* Sala vazia: os desenhos esperam apagados, sem lugar de ninguém. */
+.plateia { display: flex; justify-content: center; gap: 1.6rem; padding: 1.2rem 0; }
+.plateia .rosto { opacity: .55; }

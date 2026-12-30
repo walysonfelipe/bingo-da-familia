@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.DS_Store
+prints/
+# Node.js portátil, baixado pelo iniciador quando o computador não tem um
+.node/
+.preparado
