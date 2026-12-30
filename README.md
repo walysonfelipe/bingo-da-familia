@@ -38,13 +38,32 @@ Cada pessoa escreve o nome, escolhe um dos 8 personagens e toca em **Pronto**. N
 ## O sistema bloqueou?
 
 - **Windows, "O Windows protegeu o computador":** clique em **Mais informações → Executar assim mesmo**.
-- **Windows, aviso do firewall:** clique em **Permitir**, senão os celulares não entram.
+- **Windows, aviso do firewall:** clique em **Permitir**, senão os celulares não entram. Já fechou o aviso? Veja [os celulares não abrem](#os-celulares-não-abrem).
 - **Mac, "não foi possível verificar":** abra **Ajustes do Sistema → Privacidade e Segurança**, desça até o aviso e clique em **Abrir Mesmo Assim**. Ou, no Terminal, digite `bash `, arraste o arquivo para a janela e tecle Enter.
+- **iPhone, "Esta conexão não é segura":** toque em **Continuar**. O aviso aparece porque o jogo roda dentro da sua casa, sem passar pela internet. O jogo só pede um nome: não digite senha nem cartão.
 
 ## Os celulares não abrem?
 
-- Confira se estão no mesmo Wi-Fi do computador, e não na rede de visitantes nem no 4G/5G.
-- Se a janela mostrar outros endereços, tente cada um.
+O celular fica **em tela preta ou carregando sem parar**? Quase sempre é o computador barrando a entrada. No telão, clique em **O celular não abre?** e siga os passos. É rápido:
+
+1. **Mesmo Wi-Fi.** Celular e computador na mesma rede. Não vale 4G, 5G nem a rede de visitantes.
+2. **No Windows, libere os celulares.** Clique em **Liberar celulares** e, na janela do Windows, em **Sim**.
+3. **Leia o código QR de novo.** Se o iPhone avisar que a conexão não é segura, toque em **Continuar**.
+4. **Ainda não abriu?** Desligue a VPN do computador e abra o jogo de novo. Se a janela do jogo mostrar outros endereços, tente cada um.
+
+<details>
+<summary>Prefere liberar à mão no Windows?</summary>
+
+1. No menu Iniciar, procure **Permitir um aplicativo pelo Firewall do Windows** e abra.
+2. Clique em **Alterar configurações**.
+3. Ache **Node.js** na lista e marque **Privada**. Se houver mais de um, marque todos.
+4. Em **Configurações → Rede e Internet → Wi-Fi**, abra as propriedades da rede da sua casa e escolha **Rede privada**.
+
+O botão do jogo cria uma regra chamada "Bingo da Familia", que vale só para este jogo e só para aparelhos da mesma rede. Para desfazer, apague essa regra em **Firewall do Windows com Segurança Avançada → Regras de Entrada**.
+</details>
+
+Outros ajustes:
+
 - Para escolher o endereço ou a porta: `IP=192.168.0.10 PORTA=8080 npm run jogar`.
 
 ## Como se joga

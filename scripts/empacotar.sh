@@ -18,6 +18,7 @@ cp "Jogar no Mac.command" jogar-no-linux.sh "$p/"
 crlf() { awk '{ sub(/\r$/, ""); printf "%s\r\n", $0 }' "$1" > "$2"; }
 crlf "Jogar no Windows.bat" "$p/Jogar no Windows.bat"
 crlf scripts/jogar.ps1 "$p/scripts/jogar.ps1"
+crlf scripts/liberar.ps1 "$p/scripts/liberar.ps1"
 crlf scripts/leia-me.txt "$p/LEIA-ME.txt"
 chmod +x "$p/Jogar no Mac.command" "$p/jogar-no-linux.sh" "$p/scripts/jogar.sh"
 rm -f "$saida"

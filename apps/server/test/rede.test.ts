@@ -147,3 +147,105 @@ const montado = new URL("../../web/dist/assets/", import.meta.url);
 test("todos os arquivos das telas são entregues", { skip: !existsSync(montado) && "rode npm run build antes" }, async () => {
   for (const f of readdirSync(montado)) assert.equal(await status(`/assets/${f}`), 200, f);
 });
+
+/** Um celular que não consegue usar WebSocket: recebe por eventos e manda por POST. */
+async function ligarPorEventos(cabecalhos: Record<string, string> = {}) {
+  const corte = new AbortController();
+  const r = await fetch(`http://127.0.0.1:${porta}/eventos`, { signal: corte.signal, headers: cabecalhos });
+  const c = { estado: null as Estado | null, token: null as string | null, chave: "", status: r.status, desligar: () => corte.abort() };
+  const enviar = (m: unknown, extra: Record<string, string> = {}) =>
+    fetch(`http://127.0.0.1:${porta}/enviar`, { method: "POST", headers: { "X-Chave": c.chave, ...extra }, body: JSON.stringify(m) }).then((x) => x.status);
+  if (r.ok) void (async () => {
+    let resto = "";
+    for await (const parte of r.body!.pipeThrough(new TextDecoderStream())) {
+      const blocos = (resto + parte).split("\n\n");
+      resto = blocos.pop()!;
+      for (const b of blocos) {
+        const dados = b.split("\n").find((l) => l.startsWith("data: "))?.slice(6);
+        if (!dados) continue;
+        if (b.startsWith("event: chave")) { c.chave = dados; continue; }
+        const m = JSON.parse(dados) as DoServidor;
+        if (m.tipo === "estado") c.estado = m;
+        else if (m.tipo === "token") c.token = m.token;
+      }
+    }
+  })().catch(() => {});
+  return Object.assign(c, { enviar });
+}
+async function ate(condicao: () => boolean) {
+  const fim = Date.now() + 5000;
+  while (!condicao()) {
+    if (Date.now() > fim) assert.fail("tempo esgotado");
+    await new Promise((r) => setTimeout(r, 5));
+  }
+}
+
+test("sem WebSocket, o celular entra, cai e volta para o mesmo lugar", async () => {
+  const a = await ligarPorEventos();
+  await ate(() => a.chave !== "");
+  assert.equal(await a.enviar({ tipo: "ola", token: null }), 204);
+  await ate(() => a.estado !== null);
+  await a.enviar({ tipo: "entrar", nome: "Reserva", personagemId: 3 });
+  await ate(() => a.token !== null && a.estado!.euId !== null);
+  const id = a.estado!.euId;
+  a.desligar();
+
+  const b = await ligarPorEventos();
+  await ate(() => b.chave !== "");
+  await b.enviar({ tipo: "ola", token: a.token });
+  await ate(() => b.estado !== null);
+  assert.equal(b.estado!.euId, id);
+  assert.ok(b.estado!.jogadores.find((j) => j.id === id)!.conectado);
+  await ate(() => b.estado!.cartela !== undefined);
+  assert.equal(await b.enviar({ tipo: "sair" }), 204);
+  await ate(() => b.estado!.euId === null);
+  b.desligar();
+});
+
+test("o caminho reserva recusa outra página, chave errada e pedido grande", async () => {
+  const fora = await ligarPorEventos({ Origin: "http://outro.example" });
+  assert.equal(fora.status, 403);
+  const c = await ligarPorEventos();
+  await ate(() => c.chave !== "");
+  assert.equal(await c.enviar({ tipo: "ola" }, { Origin: "http://outro.example" }), 403);
+  assert.equal(await c.enviar({ tipo: "ola" }, { "X-Chave": "errada" }), 410);
+  assert.equal(await c.enviar({ tipo: "ola", token: "x".repeat(3000) }).catch(() => 413), 413);
+  c.desligar();
+});
+
+test("só o telão do computador vê a ajuda e pede para liberar os celulares", async () => {
+  let pedidos = 0;
+  let responder = (_: boolean) => {};
+  const outro = criarServidor({ windows: true, outros: ["http://10.0.0.5:7575"], liberar: () => (pedidos++, new Promise<boolean>((ok) => (responder = ok))) });
+  outro.http.listen(0, "127.0.0.1");
+  await once(outro.http, "listening");
+  const p = (outro.http.address() as AddressInfo).port;
+  const abrir = async (host: string) => {
+    const ws = new WebSocket(`ws://127.0.0.1:${p}/ws`, { headers: { host } });
+    const c = { ws, estado: null as Estado | null };
+    ws.on("message", (d) => { const m = JSON.parse(String(d)) as DoServidor; if (m.tipo === "estado") c.estado = m; });
+    await once(ws, "open");
+    ws.send(JSON.stringify({ tipo: "ola", token: null, telao: true }));
+    await ate(() => c.estado !== null);
+    return c;
+  };
+  const telao = await abrir(`localhost:${p}`);
+  const plateia = await abrir(`192.168.0.9:${p}`);
+  assert.deepEqual(telao.estado!.ajuda, { windows: true, chegou: false, liberacao: "nao", outros: ["http://10.0.0.5:7575"] });
+  assert.equal(plateia.estado!.ajuda, undefined);
+
+  plateia.ws.send(JSON.stringify({ tipo: "liberar" }));
+  await new Promise((r) => setTimeout(r, 30));
+  assert.equal(pedidos, 0);
+
+  for (const [resposta, fim] of [[false, "falhou"], [true, "feita"]] as const) {
+    telao.ws.send(JSON.stringify({ tipo: "liberar" }));
+    telao.ws.send(JSON.stringify({ tipo: "liberar" }));
+    await ate(() => telao.estado!.ajuda!.liberacao === "esperando");
+    responder(resposta);
+    await ate(() => telao.estado!.ajuda!.liberacao === fim);
+  }
+  assert.equal(pedidos, 2, "clicar duas vezes não abre duas janelas");
+  for (const c of outro.wss.clients) c.terminate();
+  outro.http.close();
+});

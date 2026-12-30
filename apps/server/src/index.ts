@@ -31,7 +31,7 @@ const jaEhOBingo = (porta: number) =>
 
 /** Devolve null se a porta estiver ocupada. */
 function ligar(porta: number): Promise<Server | null> {
-  const { http, wss } = criarServidor({ link: `http://${ip ?? "localhost"}:${porta}`, ritmo });
+  const { http, wss } = criarServidor({ link: `http://${ip ?? "localhost"}:${porta}`, ritmo, outros: redes.filter((r) => r.endereco !== ip).map((r) => `http://${r.endereco}:${porta}`) });
   return new Promise((ok, falha) => {
     const erro = (e: NodeJS.ErrnoException) => (e.code === "EADDRINUSE" ? ok(null) : falha(e));
     // O WebSocketServer repassa os erros do http; sem alguém ouvindo, o processo cairia.

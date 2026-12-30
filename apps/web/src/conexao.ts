@@ -1,51 +1,95 @@
 import type { DoCliente, DoServidor, Estado } from "@bingo/regras";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { porEventos, porSocket, type Canal } from "./canal.ts";
 
 const CHAVE = "bingo-token";
+/** Sem abrir neste tempo, a tentativa é abandonada: o iPhone às vezes a deixa presa para sempre. */
+const LIMITE = 4000;
+
+// O navegador pode bloquear o armazenamento; aí o lugar na sala vale até fechar a página.
+let naMemoria: string | null = null;
+function lerToken(): string | null {
+  try {
+    return localStorage.getItem(CHAVE) ?? naMemoria;
+  } catch {
+    return naMemoria;
+  }
+}
+function guardarToken(token: string): void {
+  naMemoria = token;
+  try {
+    localStorage.setItem(CHAVE, token);
+  } catch {
+    // Fica só na memória.
+  }
+}
 
 /** Mantém a ligação com o servidor e volta sozinho depois de uma queda. */
 export function useConexao(telao = false) {
   const [estado, setEstado] = useState<Estado | null>(null);
   const [ligado, setLigado] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
-  const socket = useRef<WebSocket | null>(null);
+  const canal = useRef<Canal | null>(null);
 
   useEffect(() => {
-    let fechado = false;
     let espera: ReturnType<typeof setTimeout> | undefined;
+    /** Muda a cada tentativa; o que chegar de uma tentativa antiga é ignorado. */
+    let vez = 0;
+    let reserva = false;
 
     function abrir() {
+      const minha = ++vez;
+      let abriu = false;
       clearTimeout(espera);
-      const ws = new WebSocket(`ws://${location.host}/ws`);
-      socket.current = ws;
-      ws.onopen = () => {
-        setLigado(true);
-        ws.send(JSON.stringify({ tipo: "ola", token: telao ? null : localStorage.getItem(CHAVE), telao } satisfies DoCliente));
-      };
-      ws.onmessage = (e) => {
-        const m = JSON.parse(e.data) as DoServidor;
-        if (m.tipo === "estado") setEstado(m);
-        else if (m.tipo === "token") localStorage.setItem(CHAVE, m.token);
-        else setErro(m.mensagem);
-      };
-      ws.onclose = () => {
-        if (fechado || socket.current !== ws) return;
+      canal.current?.fechar();
+      canal.current = null;
+      const cair = () => {
+        if (minha !== vez) return;
+        vez++;
+        clearTimeout(espera);
+        canal.current?.fechar();
+        canal.current = null;
         setLigado(false);
-        espera = setTimeout(abrir, 1000);
+        // Nem chegou a abrir: na próxima, vai pelo outro caminho.
+        if (!abriu) reserva = !reserva;
+        espera = setTimeout(abrir, abriu ? 1000 : 300);
       };
+      espera = setTimeout(cair, LIMITE);
+      try {
+        canal.current = (reserva ? porEventos : porSocket)({
+          aoAbrir: () => {
+            if (minha !== vez) return;
+            abriu = true;
+            clearTimeout(espera);
+            setLigado(true);
+            canal.current?.enviar(JSON.stringify({ tipo: "ola", token: telao ? null : lerToken(), telao } satisfies DoCliente));
+          },
+          aoReceber: (texto) => {
+            if (minha !== vez) return;
+            const m = JSON.parse(texto) as DoServidor;
+            if (m.tipo === "estado") setEstado(m);
+            else if (m.tipo === "token") guardarToken(m.token);
+            else setErro(m.mensagem);
+          },
+          aoFechar: cair,
+        });
+      } catch {
+        cair();
+      }
     }
 
     // Ao desbloquear o celular, tenta voltar na hora.
     const aoVoltar = () => {
-      if (document.visibilityState === "visible" && socket.current && socket.current.readyState > WebSocket.OPEN) abrir();
+      if (document.visibilityState === "visible" && !canal.current?.aberto()) abrir();
     };
     abrir();
     document.addEventListener("visibilitychange", aoVoltar);
     return () => {
-      fechado = true;
+      vez++;
       clearTimeout(espera);
       document.removeEventListener("visibilitychange", aoVoltar);
-      socket.current?.close();
+      canal.current?.fechar();
+      canal.current = null;
     };
   }, [telao]);
 
@@ -56,7 +100,7 @@ export function useConexao(telao = false) {
   }, [erro]);
 
   const enviar = useCallback((m: DoCliente) => {
-    if (socket.current?.readyState === WebSocket.OPEN) socket.current.send(JSON.stringify(m));
+    if (canal.current?.aberto()) canal.current.enviar(JSON.stringify(m));
   }, []);
 
   return { estado, ligado, erro, enviar };

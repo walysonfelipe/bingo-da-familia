@@ -13,6 +13,7 @@ import { useConexao } from "./conexao.ts";
 import { bordaoDaBola, juntar } from "./frases.ts";
 import { FONTE_BOLA, Globo } from "./globo.ts";
 import { Analise, Vitoria } from "./momentos.tsx";
+import { Socorro } from "./Socorro.tsx";
 import { Podio, Premios, lugarDe, noPodio, porPontos } from "./Placar.tsx";
 import { Bola, Confete, Confirmar, DesenhoEtapa, Logo, NOME_ETAPA, Rosto } from "./pecas.tsx";
 import "./telao.css";
@@ -26,6 +27,7 @@ export default function Telao() {
   const [som, setSom] = useState(true);
   const [musica, setMusica] = useState(true);
   const [aula, setAula] = useState(false);
+  const [socorro, setSocorro] = useState(false);
   useCantador(estado, som && estado?.comando === true, enviar);
   useMusica(estado, som && musica && estado?.comando === true);
   useTelaAcesa();
@@ -47,10 +49,11 @@ export default function Telao() {
         {estado.pausada ? <p className="pausa" role="status">Partida pausada</p>
           : jogo && atual && <p key={atual} className="bordao">{bordaoDaBola(atual)}</p>}
       </div>
-      {estado.fase === "espera" ? <Recepcao estado={estado} enviar={enviar} /> : estado.fase === "fim" ? <Encerramento estado={estado} enviar={enviar} />
+      {estado.fase === "espera" ? <Recepcao abrirSocorro={() => setSocorro(true)} estado={estado} enviar={enviar} /> : estado.fase === "fim" ? <Encerramento estado={estado} enviar={enviar} />
         : <div className="lado"><Andamento estado={estado} enviar={enviar} /></div>}
       <Comandos abrirAula={() => setAula(true)} estado={estado} enviar={enviar} som={som} setSom={setSom} musica={musica} setMusica={setMusica} />
       {aula && estado.fase === "espera" && <Aula aoFechar={() => setAula(false)} />}
+      {socorro && estado.fase === "espera" && estado.ajuda && <Socorro ajuda={estado.ajuda} aoLiberar={() => enviar({ tipo: "liberar" })} aoFechar={() => setSocorro(false)} />}
       {estado.fase === "conferindo" && <Analise estado={estado} />}
       {vitoria && <Vitoria key={vitoria.etapa} vitoria={vitoria} estado={estado} />}
     </div>
@@ -81,7 +84,14 @@ function Encerramento({ estado, enviar }: Tela) {
 }
 
 /** Enquanto a partida não começa: logo, globo, entrada e quem já chegou. */
-function Recepcao({ estado, enviar }: Tela) {
+function Recepcao({ abrirSocorro, estado, enviar }: Tela & { abrirSocorro: () => void }) {
+  const ninguem = estado.ajuda?.chegou === false;
+  const [demorou, setDemorou] = useState(false);
+  useEffect(() => {
+    if (!ninguem) return;
+    const t = setTimeout(() => setDemorou(true), 60_000);
+    return () => clearTimeout(t);
+  }, [ninguem]);
   return (
     <>
       <h1><Logo /></h1>
@@ -89,6 +99,8 @@ function Recepcao({ estado, enviar }: Tela) {
         <h2>Jogue pelo celular</h2>
         <img src="/qr.svg" alt="Código QR com o endereço do jogo" />
         <p>Aponte a câmera ou abra no mesmo Wi-Fi:<b>{estado.endereco}</b></p>
+        <small>O iPhone avisou que não é seguro? Toque em <b>Continuar</b>.</small>
+        {estado.ajuda && <button className={demorou && ninguem ? "chama" : ""} onClick={abrirSocorro}><Question weight="bold" />O celular não abre?</button>}
       </div>
       <Chegada estado={estado} aoRemover={(jogadorId) => enviar({ tipo: "remover", jogadorId })} />
     </>

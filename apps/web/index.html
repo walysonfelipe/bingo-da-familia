@@ -7,9 +7,23 @@
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>Bingo da Família</title>
+    <style>
+      html { background: #18181d; color: #fff; }
+      .abrindo { display: grid; gap: 1rem; justify-items: center; padding: 35vh 1.5rem 0; font: 600 1.15rem/1.4 system-ui, sans-serif; text-align: center; }
+      .abrindo button { padding: .8rem 1.6rem; border: 0; border-radius: .8rem; background: #ffd22e; color: #18181d; font: inherit; }
+    </style>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app"><p class="abrindo">Abrindo o jogo…</p></div>
+    <script>
+      // Escrito do jeito antigo para funcionar mesmo onde o jogo não abre.
+      function naoAbriu() {
+        document.getElementById("app").innerHTML =
+          '<div class="abrindo" role="alert"><span>O jogo não abriu neste navegador.<br>Tente de novo ou abra o endereço em outro navegador, como o Chrome.</span>' +
+          '<button onclick="location.reload()">Tentar de novo</button></div>';
+      }
+      setTimeout(function () { if (document.querySelector("p.abrindo")) naoAbriu(); }, 15000);
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

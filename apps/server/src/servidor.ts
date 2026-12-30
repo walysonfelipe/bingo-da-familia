@@ -1,9 +1,13 @@
+import { randomUUID } from "node:crypto";
 import { createReadStream } from "node:fs";
-import { createServer, type ServerResponse } from "node:http";
+import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { networkInterfaces } from "node:os";
 import { extname, join, resolve, sep } from "node:path";
-import { VELOCIDADES, type DoCliente, type DoServidor } from "@bingo/regras";
+import { createGzip } from "node:zlib";
+import { VELOCIDADES, type Ajuda, type DoCliente, type DoServidor, type JogadorVisivel } from "@bingo/regras";
 import QRCode from "qrcode";
 import { WebSocketServer, type WebSocket } from "ws";
+import { liberarNoWindows } from "./liberar.ts";
 import { ErroDeJogo, Sala, TELAO } from "./sala.ts";
 
 const RAIZ = resolve(import.meta.dirname, "../../..");
@@ -19,7 +23,7 @@ function dentroDe(pasta: string, caminho: string): string | null {
   return alvo.startsWith(pasta + sep) ? alvo : null;
 }
 
-function enviarArquivo(res: ServerResponse, arquivo: string | null): void {
+function enviarArquivo(req: IncomingMessage, res: ServerResponse, arquivo: string | null): void {
   const tipo = arquivo && TIPOS[extname(arquivo).toLowerCase()];
   if (!arquivo || !tipo) {
     res.writeHead(404).end("Não encontrado");
@@ -27,24 +31,60 @@ function enviarArquivo(res: ServerResponse, arquivo: string | null): void {
   }
   const leitura = createReadStream(arquivo);
   leitura.once("open", () => {
-    res.writeHead(200, { "Content-Type": tipo, "Cache-Control": "no-cache", "X-Content-Type-Options": "nosniff" });
-    leitura.pipe(res);
+    // Texto comprimido chega umas três vezes mais rápido em Wi-Fi fraco.
+    const comprimir = /^text\//.test(tipo) && /\bgzip\b/.test(String(req.headers["accept-encoding"]));
+    res.writeHead(200, { "Content-Type": tipo, "Cache-Control": "no-cache", "X-Content-Type-Options": "nosniff", ...(comprimir && { "Content-Encoding": "gzip" }) });
+    if (comprimir) leitura.pipe(createGzip()).pipe(res);
+    else leitura.pipe(res);
   });
   leitura.once("error", () => (res.headersSent ? res.destroy() : res.writeHead(404).end("Não encontrado")));
+}
+
+/** Um aparelho ligado, por WebSocket ou por eventos em http comum. */
+interface Canal { enviar: (texto: string) => void }
+
+/** Só o próprio computador do jogo comanda pelo telão. */
+const doComputador = (req: IncomingMessage) =>
+  /^(::1|(::ffff:)?127\.0\.0\.1)$/.test(req.socket.remoteAddress ?? "") && /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.host ?? "");
+/** Só aceita a página servida por este próprio servidor. */
+const daCasa = (origem: string | undefined, req: { headers: { host?: string } }) => !origem || origem === `http://${req.headers.host}`;
+
+/** Lê um corpo pequeno; null se passar do limite. */
+async function lerCorpo(req: IncomingMessage, limite: number): Promise<string | null> {
+  const partes: Buffer[] = [];
+  let total = 0;
+  for await (const parte of req) {
+    if ((total += parte.length) > limite) return null;
+    partes.push(parte);
+  }
+  return Buffer.concat(partes).toString("utf8");
 }
 
 /** Com a sala cheia, junta as mudanças em menos avisos, para não entupir o Wi-Fi. Até 20 aparelhos, avisa na hora. */
 const intervalo = (aparelhos: number) => Math.min(1000, Math.max(0, aparelhos - 20) * 5);
 
-export function criarServidor({ link = "", ritmo = 1 } = {}) {
+/** A página foi aberta neste mesmo computador? */
+const daqui = (req: IncomingMessage) => {
+  const ip = (req.socket.remoteAddress ?? "").replace(/^::ffff:/, "");
+  return Object.values(networkInterfaces()).some((placas) => placas?.some((p) => p.address === ip));
+};
+
+export function criarServidor({ link = "", ritmo = 1, outros = [] as string[], windows = process.platform === "win32", liberar = liberarNoWindows } = {}) {
+  const ajuda: Ajuda = { windows, chegou: false, liberacao: "nao", outros };
   const http = createServer(async (req, res) => {
+    if (!ajuda.chegou && !daqui(req)) {
+      ajuda.chegou = true;
+      avisarTodos();
+    }
     try {
       const caminho = decodeURIComponent((req.url ?? "/").split("?")[0]!);
-      if (caminho === "/qr.svg") {
+      if (caminho === "/eventos") abrirEventos(req, res);
+      else if (caminho === "/enviar") await receber(req, res);
+      else if (caminho === "/qr.svg") {
         const svg = await QRCode.toString(link || `http://${req.headers.host}`, { type: "svg", margin: 1 });
         res.writeHead(200, { "Content-Type": "image/svg+xml", "Cache-Control": "no-cache" }).end(svg);
       } else {
-        enviarArquivo(res, dentroDe(SITE, caminho === "/" || caminho === "/telao" ? "index.html" : caminho.slice(1)));
+        enviarArquivo(req, res, dentroDe(SITE, caminho === "/" || caminho === "/telao" ? "index.html" : caminho.slice(1)));
       }
     } catch {
       if (!res.headersSent) res.writeHead(400);
@@ -53,8 +93,8 @@ export function criarServidor({ link = "", ritmo = 1 } = {}) {
   });
 
   /** Cada conexão e o jogador dela: null enquanto escolhe nome e personagem, TELAO no telão que comanda. */
-  const conexoes = new Map<WebSocket, string | null>();
-  const enviar = (ws: WebSocket, m: DoServidor) => ws.readyState === ws.OPEN && ws.send(JSON.stringify(m));
+  const conexoes = new Map<Canal, string | null>();
+  const enviar = (c: Canal, m: DoServidor) => c.enviar(JSON.stringify(m));
   const sala = new Sala({
     ritmo, endereco: link,
     aoMudar: () => {
@@ -63,6 +103,7 @@ export function criarServidor({ link = "", ritmo = 1 } = {}) {
       else avisoMarcado ??= setTimeout(avisarTodos, falta);
     },
   });
+  const estadoDe = (id: string | null, lista?: JogadorVisivel[]) => ({ ...sala.estadoPara(id, lista), ...(id === TELAO && { ajuda }) });
   let ultimoAviso = 0;
   let avisoMarcado: ReturnType<typeof setTimeout> | undefined;
   function avisarTodos(): void {
@@ -70,30 +111,30 @@ export function criarServidor({ link = "", ritmo = 1 } = {}) {
     avisoMarcado = undefined;
     ultimoAviso = Date.now();
     const lista = sala.lista();
-    conexoes.forEach((id, ws) => enviar(ws, sala.estadoPara(id, lista)));
+    conexoes.forEach((id, ws) => enviar(ws, estadoDe(id, lista)));
   }
 
-  /** Só o próprio computador do jogo comanda pelo telão; outra tela que abrir o endereço apenas assiste. */
-  const doComputador = new WeakSet<WebSocket>();
+  /** Outra tela que abrir o endereço do telão apenas assiste. */
+  const podeComandar = new WeakSet<Canal>();
 
-  function vincular(ws: WebSocket, id: string): void {
+  function vincular(ws: Canal, id: string): void {
     conexoes.set(ws, id);
     sala.conectar(id);
   }
 
-  function tratar(ws: WebSocket, m: DoCliente): void {
+  function tratar(ws: Canal, m: DoCliente): void {
     const id = conexoes.get(ws) ?? null;
     if (m.tipo === "ola") {
       if (id) return;
       if (m.telao === true) {
-        const comanda = doComputador.has(ws);
+        const comanda = podeComandar.has(ws);
         conexoes.set(ws, comanda ? TELAO : null);
-        return comanda ? sala.ligarTelao() : void enviar(ws, sala.estadoPara(null));
+        return comanda ? sala.ligarTelao() : void enviar(ws, estadoDe(null));
       }
       const conhecido = typeof m.token === "string" ? sala.idDoToken(m.token) : null;
       if (conhecido) return vincular(ws, conhecido);
       conexoes.set(ws, null);
-      enviar(ws, sala.estadoPara(null));
+      enviar(ws, estadoDe(null));
       return;
     }
     if (m.tipo === "entrar") {
@@ -105,6 +146,15 @@ export function criarServidor({ link = "", ritmo = 1 } = {}) {
     }
     if (!id) throw new ErroDeJogo("Escreva seu nome e escolha um personagem primeiro.");
     switch (m.tipo) {
+      case "liberar":
+        if (id !== TELAO || !windows || ajuda.liberacao === "esperando") return;
+        ajuda.liberacao = "esperando";
+        avisarTodos();
+        void liberar().then((deu) => {
+          ajuda.liberacao = deu ? "feita" : "falhou";
+          avisarTodos();
+        });
+        return;
       case "encerrar": return sala.encerrar(id);
       case "proximaBola": return sala.proximaBola(id);
       case "marcar":
@@ -132,45 +182,74 @@ export function criarServidor({ link = "", ritmo = 1 } = {}) {
     }
   }
 
+  function abrir(c: Canal, req: IncomingMessage): void {
+    if (doComputador(req)) podeComandar.add(c);
+  }
+  function fechar(c: Canal): void {
+    const id = conexoes.get(c);
+    conexoes.delete(c);
+    if (id === TELAO) sala.desligarTelao();
+    else if (id) sala.desconectar(id);
+  }
+  function chegou(c: Canal, texto: string): void {
+    let m: unknown;
+    try {
+      m = JSON.parse(texto);
+    } catch {
+      return;
+    }
+    if (typeof m !== "object" || m === null) return;
+    try {
+      tratar(c, m as DoCliente);
+      // Quem tocou vê o resultado na hora, mesmo se o aviso geral estiver na fila.
+      if (avisoMarcado && conexoes.has(c)) enviar(c, estadoDe(conexoes.get(c)!));
+    } catch (e) {
+      if (!(e instanceof ErroDeJogo)) console.error(e);
+      enviar(c, { tipo: "erro", mensagem: e instanceof ErroDeJogo ? e.message : "Algo deu errado. Tente de novo." });
+    }
+  }
+
+  // Caminho reserva, para o celular que não deixa abrir WebSocket: recebe por /eventos e manda por /enviar.
+  const porEventos = new Map<string, { canal: Canal; res: ServerResponse }>();
+  function abrirEventos(req: IncomingMessage, res: ServerResponse): void {
+    if (!daCasa(req.headers.origin, req)) return void res.writeHead(403).end();
+    const chave = randomUUID();
+    const canal: Canal = { enviar: (texto) => void res.write(`data: ${texto}\n\n`) };
+    res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache" });
+    res.write(`event: chave\ndata: ${chave}\n\n`);
+    porEventos.set(chave, { canal, res });
+    abrir(canal, req);
+    res.on("error", () => res.destroy());
+    res.on("close", () => {
+      porEventos.delete(chave);
+      fechar(canal);
+    });
+  }
+  async function receber(req: IncomingMessage, res: ServerResponse): Promise<void> {
+    if (req.method !== "POST" || !daCasa(req.headers.origin, req)) return void res.writeHead(403).end();
+    const texto = await lerCorpo(req, 2048);
+    const dono = porEventos.get(String(req.headers["x-chave"]));
+    if (texto === null || !dono) return void res.writeHead(texto === null ? 413 : 410).end();
+    chegou(dono.canal, texto);
+    res.writeHead(204).end();
+  }
+
   const wss = new WebSocketServer({
     server: http,
     path: "/ws",
     maxPayload: 2048,
-    // Só aceita a página servida por este próprio servidor.
-    verifyClient: ({ origin, req }: { origin?: string; req: { headers: { host?: string } } }) =>
-      !origin || origin === `http://${req.headers.host}`,
+    verifyClient: ({ origin, req }: { origin?: string; req: IncomingMessage }) => daCasa(origin, req),
   });
 
   const vivos = new WeakSet<WebSocket>();
   wss.on("connection", (ws, req) => {
-    const local = /^(::1|(::ffff:)?127\.0\.0\.1)$/.test(req.socket.remoteAddress ?? "");
-    if (local && /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.host ?? "")) doComputador.add(ws);
+    const canal: Canal = { enviar: (texto) => void (ws.readyState === ws.OPEN && ws.send(texto)) };
+    abrir(canal, req);
     vivos.add(ws);
     ws.on("pong", () => vivos.add(ws));
     ws.on("error", () => ws.terminate());
-    ws.on("message", (dados) => {
-      let m: unknown;
-      try {
-        m = JSON.parse(String(dados));
-      } catch {
-        return;
-      }
-      if (typeof m !== "object" || m === null) return;
-      try {
-        tratar(ws, m as DoCliente);
-        // Quem tocou vê o resultado na hora, mesmo se o aviso geral estiver na fila.
-        if (avisoMarcado && conexoes.has(ws)) enviar(ws, sala.estadoPara(conexoes.get(ws)!));
-      } catch (e) {
-        if (!(e instanceof ErroDeJogo)) console.error(e);
-        enviar(ws, { tipo: "erro", mensagem: e instanceof ErroDeJogo ? e.message : "Algo deu errado. Tente de novo." });
-      }
-    });
-    ws.on("close", () => {
-      const id = conexoes.get(ws);
-      conexoes.delete(ws);
-      if (id === TELAO) sala.desligarTelao();
-      else if (id) sala.desconectar(id);
-    });
+    ws.on("message", (dados) => chegou(canal, String(dados)));
+    ws.on("close", () => fechar(canal));
   });
 
   // Percebe celulares que sumiram do Wi-Fi sem avisar.
@@ -182,6 +261,8 @@ export function criarServidor({ link = "", ritmo = 1 } = {}) {
         ws.ping();
       }
     }
+    // Se o celular sumiu, a escrita sem resposta acaba derrubando a ligação.
+    for (const { res } of porEventos.values()) res.write(":\n\n");
   }, 10_000);
   batimento.unref();
   http.on("close", () => {

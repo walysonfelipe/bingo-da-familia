@@ -22,6 +22,21 @@ jobs:
         with:
           node-version: 22
       - run: node --test scripts/atualizar.test.mjs
+      - name: Liberar os celulares no firewall do Windows
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $node = (Get-Command node).Source
+          New-NetFirewallRule -DisplayName 'Bloqueio antigo' -Direction Inbound -Action Block -Program $node | Out-Null
+          foreach ($vez in 1, 2) {
+            powershell -NoProfile -ExecutionPolicy Bypass -File scripts/liberar.ps1 -Node $node
+            if ($LASTEXITCODE -ne 0) { throw "liberar.ps1 saiu com $LASTEXITCODE" }
+          }
+          if (Get-NetFirewallRule -DisplayName 'Bloqueio antigo' -ErrorAction SilentlyContinue) { throw 'o bloqueio ficou' }
+          $regra = @(Get-NetFirewallRule -DisplayName 'Bingo da Familia')
+          if ($regra.Count -ne 1 -or $regra[0].Action -ne 'Allow' -or $regra[0].Enabled -ne 'True') { throw 'regra errada' }
+          if (($regra[0] | Get-NetFirewallAddressFilter).RemoteAddress -ne 'LocalSubnet') { throw 'liberou para fora da rede' }
+          if (($regra[0] | Get-NetFirewallPortFilter).LocalPort -ne '7575-7584') { throw 'liberou outras portas' }
       - name: Abrir como uma pessoa abriria
         shell: bash
         run: |

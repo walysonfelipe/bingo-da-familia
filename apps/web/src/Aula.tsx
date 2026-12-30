@@ -1,6 +1,6 @@
-import { ArrowLeft, ArrowRight, Check, Megaphone, X } from "@phosphor-icons/react";
+import { Check, Megaphone } from "@phosphor-icons/react";
 import { ETAPAS, PERSONAGENS, PONTOS, type Cartela as TipoCartela } from "@bingo/regras";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Passos, type Passo } from "./Passos.tsx";
 import { Bola, Cartela, DesenhoEtapa, NOME_ETAPA, Rosto } from "./pecas.tsx";
 
 const EXEMPLO: TipoCartela = [
@@ -17,7 +17,7 @@ const COMO: Record<(typeof ETAPAS)[number], string> = {
 /** Tempo de leitura de cada passo, sem pressa. */
 const TROCA = 10_000;
 
-const PASSOS: { titulo: string; texto: ReactNode; cena: ReactNode }[] = [
+const PASSOS: Passo[] = [
   {
     titulo: "Entre pelo celular",
     texto: "No mesmo Wi-Fi, aponte a câmera para o código. Escreva seu nome e escolha um bichinho.",
@@ -55,48 +55,4 @@ const PASSOS: { titulo: string; texto: ReactNode; cena: ReactNode }[] = [
 ];
 
 /** Como jogar, no telão, antes da partida. Passa sozinho e recomeça, para explicar enquanto as pessoas chegam. */
-export function Aula({ aoFechar }: { aoFechar: () => void }) {
-  const [i, setI] = useState(0);
-  const caixa = useRef<HTMLDivElement>(null);
-  const passo = PASSOS[i]!;
-  const ir = (n: number) => setI((n + PASSOS.length) % PASSOS.length);
-
-  useEffect(() => {
-    const t = setTimeout(() => ir(i + 1), TROCA);
-    return () => clearTimeout(t);
-  }, [i]);
-  useEffect(() => {
-    const antes = document.activeElement as HTMLElement | null;
-    caixa.current?.focus();
-    return () => antes?.focus();
-  }, []);
-
-  return (
-    <div
-      ref={caixa} className="aula" role="dialog" aria-modal="true" aria-label="Como jogar" tabIndex={-1}
-      onKeyDown={(e) => {
-        if (e.key === "Escape") aoFechar();
-        else if (e.key === "ArrowRight") ir(i + 1);
-        else if (e.key === "ArrowLeft") ir(i - 1);
-      }}
-    >
-      <header>
-        <h2>Como jogar</h2>
-        <button onClick={aoFechar}><X weight="bold" />Fechar</button>
-      </header>
-      <section key={i}>
-        <div className="aula-cena">{passo.cena}</div>
-        <div className="aula-texto">
-          <span className="aula-numero" aria-hidden>{i + 1}</span>
-          <h3>{passo.titulo}</h3>
-          <p>{passo.texto}</p>
-        </div>
-      </section>
-      <footer>
-        <button onClick={() => ir(i - 1)}><ArrowLeft weight="bold" />Voltar</button>
-        <ol>{PASSOS.map((p, n) => <li key={p.titulo}><button aria-label={`Passo ${n + 1}: ${p.titulo}`} aria-current={n === i ? "step" : undefined} onClick={() => ir(n)} /></li>)}</ol>
-        <button className="principal" onClick={() => ir(i + 1)}>{i === PASSOS.length - 1 ? "Ver de novo" : "Próximo"}<ArrowRight weight="bold" /></button>
-      </footer>
-    </div>
-  );
-}
+export const Aula = ({ aoFechar }: { aoFechar: () => void }) => <Passos titulo="Como jogar" passos={PASSOS} troca={TROCA} aoFechar={aoFechar} />;

@@ -19,7 +19,9 @@ export type DoCliente =
   | { tipo: "fala"; falando: boolean }
   | { tipo: "velocidade"; velocidade: Velocidade }
   | { tipo: "remover"; jogadorId: string }
-  | { tipo: "sair" };
+  | { tipo: "sair" }
+  /** O telão pede para o Windows deixar os celulares entrarem. */
+  | { tipo: "liberar" };
 
 export type DoServidor =
   | Estado
@@ -65,6 +67,16 @@ export interface Pedido extends Rosto {
   veredito: Veredito | null;
 }
 
+/** Para o telão explicar o que fazer quando os celulares não abrem. */
+export interface Ajuda {
+  windows: boolean;
+  /** Algum outro aparelho já alcançou este computador. */
+  chegou: boolean;
+  liberacao: "nao" | "esperando" | "feita" | "falhou";
+  /** Endereços das outras redes do computador. */
+  outros: string[];
+}
+
 export interface Estado {
   tipo: "estado";
   euId: string | null;
@@ -89,4 +101,6 @@ export interface Estado {
   trocasRestantes: number;
   /** Endereço para os outros celulares. */
   endereco: string;
+  /** Só para o telão que comanda. */
+  ajuda?: Ajuda;
 }
