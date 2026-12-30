@@ -1,10 +1,10 @@
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import type { Server } from "node:http";
 import { join } from "node:path";
-import QRCode from "qrcode";
 import { redesDoComputador } from "./redes.ts";
 import { criarServidor } from "./servidor.ts";
+import { painel } from "./terminal.ts";
 
 const PORTA = Number(process.env.PORTA ?? 7575);
 const ritmo = Number(process.env.RITMO ?? 1);
@@ -57,20 +57,19 @@ while (!(await ligar(porta))) {
   }
 }
 
-const risco = "=".repeat(60);
-console.log(`\n${risco}\n  BINGO DA FAMÍLIA: tudo pronto!\n${risco}\n`);
-console.log(`  TELÃO, neste computador:  ${telaoEm(porta)}`);
-if (ip) {
-  const link = `http://${ip}:${porta}`;
-  console.log(`  CELULARES, no mesmo Wi-Fi: ${link}\n`);
-  console.log(await QRCode.toString(link, { type: "terminal", small: true }));
-  const outras = redes.filter((r) => r.endereco !== ip);
-  if (outras.length) {
-    console.log("  Os celulares não abrem? Este computador tem outras redes. Tente:");
-    for (const r of outras) console.log(`    http://${r.endereco}:${porta}  (${r.nome})`);
-  }
+const link = ip ? `http://${ip}:${porta}` : null;
+const outras = redes.filter((r) => r.endereco !== ip).map((rede) => ({ rede, link: `http://${rede.endereco}:${porta}` }));
+if (process.stdout.isTTY && process.stdout.hasColors(256)) {
+  const ler = (arquivo: string) => {
+    const caminho = join(import.meta.dirname, "../../..", arquivo);
+    return existsSync(caminho) ? readFileSync(caminho, "utf8").trimEnd() : null;
+  };
+  // Aberto pelos arquivos "Jogar", o painel toma o lugar do preparo. O título aparece na barra da janela.
+  if (process.env.JANELA_DO_JOGO === "1") process.stdout.write("\x1b]0;Bingo da Família\x07\x1b[2J\x1b[3J\x1b[H");
+  console.log(painel({ telao: telaoEm(porta), celular: link, outras, versao: ler("versao.txt"), logo: ler("scripts/logo.txt")?.split("\n") ?? [], colunas: process.stdout.columns, linhas: process.stdout.rows }));
 } else {
-  console.log("\n  Nenhuma rede encontrada: os celulares não vão conseguir entrar.\n  Conecte este computador ao Wi-Fi e abra o jogo de novo.");
+  console.log(`\n  BINGO DA FAMÍLIA: tudo pronto!\n\n  Telão, neste computador: ${telaoEm(porta)}`);
+  console.log(link ? `  Celulares, no mesmo Wi-Fi: ${link}` : "  Nenhuma rede encontrada. Conecte este computador ao Wi-Fi e abra o jogo de novo.");
+  for (const o of outras) console.log(`  Outro endereço: ${o.link} (${o.rede.nome})`);
 }
-console.log("\n  Deixe esta janela aberta durante o jogo. Para fechar: Ctrl+C\n");
 abrirNavegador(telaoEm(porta));

@@ -37,7 +37,7 @@ Tem bordão que todo brasileiro conhece, suspense quando alguém está por uma e
 - **Telão:** `http://localhost:7575/telao`, só neste computador.
 - **Celulares:** aponte a câmera para o código QR.
 
-Cada pessoa escreve o nome, escolhe um dos 8 personagens e toca em **Pronto**. Não há limite de pessoas, e o personagem pode repetir. Quem começa a partida é o telão, e o botão **Ajuda** explica tudo para quem nunca jogou. Deixe a janela aberta; para fechar, use Ctrl+C. O placar zera ao fechar.
+Cada pessoa escreve o nome, escolhe um dos 8 personagens e toca em **Pronto**. Não há limite de pessoas, e o personagem pode repetir. Quem começa a partida é o telão, e o botão **Ajuda** explica tudo para quem nunca jogou. Deixe a janela colorida do BINGO aberta; para encerrar, é só fechá-la. O placar zera ao fechar.
 
 ## O sistema bloqueou?
 

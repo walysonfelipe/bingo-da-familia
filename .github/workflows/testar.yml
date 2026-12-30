@@ -37,6 +37,14 @@ jobs:
           if ($regra.Count -ne 1 -or $regra[0].Action -ne 'Allow' -or $regra[0].Enabled -ne 'True') { throw 'regra errada' }
           if (($regra[0] | Get-NetFirewallAddressFilter).RemoteAddress -ne 'LocalSubnet') { throw 'liberou para fora da rede' }
           if (($regra[0] | Get-NetFirewallPortFilter).LocalPort -ne '7575-7584') { throw 'liberou outras portas' }
+      - name: Desenhar a janela enquanto o Node.js baixa
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          mkdir -p janela/apps/server/src && cp -R scripts janela/ && echo "console.log('abriu')" > janela/apps/server/src/index.mjs
+          NODE_PORTATIL=1 TESTAR_CORES=1 ATUALIZAR=0 powershell -NoProfile -ExecutionPolicy Bypass -File janela/scripts/jogar.ps1 > janela.txt
+          grep -q '100%' janela.txt && grep -q 'Contando\|Esquentando' janela.txt && grep -q 'abriu' janela.txt
+          test -f janela/.node/*/node.exe && rm -rf janela
       - name: Abrir como uma pessoa abriria
         shell: bash
         run: |

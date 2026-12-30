@@ -13,7 +13,7 @@ mkdir -p "$p/apps/server/src" "$p/apps/web" "$p/scripts"
 npx --no-install rolldown apps/server/src/index.ts --platform node --format esm --file "$p/apps/server/src/index.mjs"
 cp -R apps/web/dist "$p/apps/web/dist"
 echo "$versao" > "$p/versao.txt"
-cp scripts/jogar.mjs scripts/atualizar.mjs scripts/jogar.sh scripts/node-portatil.txt "$p/scripts/"
+cp scripts/jogar.mjs scripts/atualizar.mjs scripts/jogar.sh scripts/node-portatil.txt scripts/logo.txt scripts/frases.txt "$p/scripts/"
 cp "Jogar no Mac.command" jogar-no-linux.sh "$p/"
 crlf() { awk '{ sub(/\r$/, ""); printf "%s\r\n", $0 }' "$1" > "$2"; }
 crlf "Jogar no Windows.bat" "$p/Jogar no Windows.bat"
