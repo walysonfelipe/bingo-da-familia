@@ -9,7 +9,7 @@ BINGO DA FAMILIA (versao instavel)
 
 O Windows bloqueou? Clique em "Mais informacoes" e em "Executar assim mesmo".
 O Windows perguntou do firewall? Clique em "Permitir", senao os celulares nao entram.
-O celular ficou em tela preta? No telao, clique em "Ajuda" e, no passo 2, em "Liberar celulares".
+O celular ficou em tela preta? No telao, clique em "Ajuda" e, no passo 3, em "Liberar celulares".
 O Mac bloqueou? Ajustes do Sistema > Privacidade e Seguranca > "Abrir Mesmo Assim".
 O iPhone disse que a conexao nao e segura? Toque em "Continuar": o jogo roda dentro da sua casa.
 

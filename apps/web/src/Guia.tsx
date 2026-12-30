@@ -64,8 +64,24 @@ const BLOQUEIO_MAC = (
   </div>
 );
 
+/** A janela do firewall aparece assim que o jogo abre, antes de qualquer celular. */
+const FIREWALL: Passo = {
+  titulo: "O Windows perguntou? Permita!",
+  texto: <>Se esta janela apareceu, clique em <b>Permitir</b>. Sem isso, os celulares não entram. Não apareceu ou já fechou? Tudo bem: o próximo passo resolve.</>,
+  cena: (
+    <div className="telas" aria-hidden>
+      <div className="tela-clara">
+        <span><ShieldCheck weight="duotone" />Firewall do Windows</span>
+        <strong>Deseja permitir que redes públicas e privadas acessem este aplicativo?</strong>
+        <p>Node.js JavaScript Runtime</p>
+        <footer><Aqui><i className="sim">Permitir</i></Aqui><i>Cancelar</i></footer>
+      </div>
+    </div>
+  ),
+};
+
 /** Onde o guia abre quando nenhum celular consegue chegar. */
-export const PASSO_LIBERAR = 1;
+export const passoDeLiberar = (windows: boolean) => (windows ? 2 : 1);
 
 /** O passo a passo do telão, do Wi-Fi ao começo da partida: uma sequência só, na ordem em que as coisas acontecem. */
 export function Guia({ ajuda: { windows, liberacao, outros, chegou }, inicio, aoLiberar, aoFechar }: { ajuda: Ajuda; inicio: number; aoLiberar: () => void; aoFechar: () => void }) {
@@ -75,10 +91,11 @@ export function Guia({ ajuda: { windows, liberacao, outros, chegou }, inicio, ao
       texto: <>Coloque os celulares no <b>mesmo Wi-Fi</b> deste computador. A internet do chip não serve.</>,
       cena: <img className="figura inteira" src={wifi} alt="" />,
     },
+    ...(windows ? [FIREWALL] : []),
     windows
       ? {
           titulo: "Libere os celulares",
-          texto: <>Clique no botão amarelo <b>Liberar celulares</b>. O Windows vai abrir uma janela: clique em <b>Sim</b>. Se outra janela perguntar, clique em <b>Permitir</b>.</>,
+          texto: <>Clique no botão amarelo <b>Liberar celulares</b>. O Windows vai abrir uma janela: clique em <b>Sim</b>. Só precisa fazer isso uma vez.</>,
           cena: (
             <>
               <div className="par">
@@ -117,7 +134,7 @@ export function Guia({ ajuda: { windows, liberacao, outros, chegou }, inicio, ao
     },
     {
       titulo: "O celular ficou preto?",
-      texto: <>Abriu certinho? Pule este passo. Se ficou preto, {windows ? <>volte ao <b>passo 2</b></> : "feche o jogo no computador, abra outra vez"} e aponte a câmera de novo.{outros.length > 0 && " Ou digite no celular o endereço ao lado."}</>,
+      texto: <>Abriu certinho? Pule este passo. Se ficou preto, {windows ? <>volte ao <b>passo 3</b></> : "feche o jogo no computador, abra outra vez"} e aponte a câmera de novo.{outros.length > 0 && " Ou digite no celular o endereço ao lado."}</>,
       cena: (
         <>
           <img className="figura" src={duvida} alt="" />

@@ -12,7 +12,7 @@ import { useConexao } from "./conexao.ts";
 import { bordaoDaBola, juntar } from "./frases.ts";
 import { FONTE_BOLA, Globo } from "./globo.ts";
 import { Analise, Vitoria } from "./momentos.tsx";
-import { Guia, PASSO_LIBERAR } from "./Guia.tsx";
+import { Guia, passoDeLiberar } from "./Guia.tsx";
 import { Podio, Premios, lugarDe, noPodio, porPontos } from "./Placar.tsx";
 import { Bola, Confete, Confirmar, DesenhoEtapa, Logo, NOME_ETAPA, Rosto } from "./pecas.tsx";
 import "./telao.css";
@@ -49,7 +49,7 @@ export default function Telao() {
         {estado.pausada ? <p className="pausa" role="status">Partida pausada</p>
           : jogo && atual && <p key={atual} className="bordao">{bordaoDaBola(atual)}</p>}
       </div>
-      {estado.fase === "espera" ? <Recepcao abrirSocorro={() => setGuia(PASSO_LIBERAR)} estado={estado} enviar={enviar} /> : estado.fase === "fim" ? <Encerramento estado={estado} enviar={enviar} />
+      {estado.fase === "espera" ? <Recepcao abrirSocorro={() => setGuia(passoDeLiberar(estado.ajuda?.windows === true))} estado={estado} enviar={enviar} /> : estado.fase === "fim" ? <Encerramento estado={estado} enviar={enviar} />
         : <div className="lado"><Andamento estado={estado} enviar={enviar} /></div>}
       <Comandos abrirAjuda={() => setGuia(0)} estado={estado} enviar={enviar} som={som} setSom={setSom} musica={musica} setMusica={setMusica} />
       {estado.fase === "espera" && estado.ajuda && typeof guia === "number" && (
